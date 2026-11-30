@@ -38,11 +38,11 @@ One salesperson, using Accountable on their own computer every day. The rest of 
 - Runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use once installed.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - One documented command resets the data to the sample data.
-- Light mode, laid out for a laptop or desktop screen.
+- Light mode by default, with a dark mode the user can switch to. Laid out for a laptop or desktop screen.
 
 ### Not in the product yet
 
-Sign-in, user accounts or several users; a record of who did what; access from other computers; dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Sign-in, user accounts or several users; a record of who did what; access from other computers; following the device's own dark mode setting; a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Decisions (C1 to C12)
 
@@ -58,19 +58,19 @@ Rules that settle questions the product description leaves open. The requirement
 8. **"Today" and time zones.** Dates are local calendar dates from the user's computer. The frontend sends its local date with stage changes, deal creation and dashboard requests; the backend falls back to its own clock only when none is sent. Dates are stored as `YYYY-MM-DD`, timestamps in UTC.
 9. **Sample data stays current.** The seed generates dates relative to the day it runs, from a fixed random seed, so content is the same every reset.
 10. **Hand-set probability.** Any stage change overwrites probability with the stage default; editing probability without changing stage keeps it. No extra field.
-11. **Light mode only.** Colors are CSS variables in `tokens.css`, so dark mode is a later swap.
+11. **Light and dark mode.** Colors are CSS variables in `tokens.css`. The light values sit on `:root`; dark mode redefines the same variables under `[data-theme="dark"]` on the `html` element, so no component names a mode or holds a color of its own. Light is the default. The choice is a display preference, not business data, so it is kept in the browser's `localStorage`: the one exception to R4. The device's own dark mode setting is ignored.
 12. **Node version.** `engines` in the root `package.json` is `>=24`; 26 is the target.
 
-## Requirements (R1 to R34)
+## Requirements (R1 to R37)
 
 ### General
 
 - R1. `npm run dev` starts backend and frontend; the app opens on the Dashboard at `http://localhost:5173`. No internet needed after install.
 - R2. `npm run seed` replaces all data with the sample data. `npm test` runs the type checks, Vitest, pytest and Playwright and fails if any fail.
 - R3. All data lives in one SQLite file (`backend/data/accountable.db`, git-ignored). On every start the backend applies any pending Alembic migrations, creating the file if missing, and seeds it if it is new. An existing database is never reseeded on start. Tests use a separate temp database.
-- R4. Every change is saved through the API at once; nothing is held only in the browser.
+- R4. Every change is saved through the API at once; nothing is held only in the browser, apart from the light or dark mode choice (C11).
 - R5. Money is shown as US dollars with the currency, e.g. `$48,500 USD` in tables and `$1.2M USD` in compact chart labels. Numbers use JetBrains Mono.
-- R6. Light mode only, laid out for screens 1280px wide and up, with no sideways scrolling at that width.
+- R6. Light mode by default, with dark mode (R35 to R37). Laid out for screens 1280px wide and up, with no sideways scrolling at that width.
 - R7. No errors in the browser console during normal use, and no requests to other hosts.
 
 ### Tables (Organizations, Contacts, Deals)
@@ -135,6 +135,12 @@ Rules that settle questions the product description leaves open. The requirement
 
 - R34. About 15 organizations across at least 6 industries; 40 contacts covering all three statuses; 40 deals covering all six stages, with Won and Lost spread over the past 12 months, open deals closing in the coming months, and 3 to 5 late; about 100 activities across all user types, with at least 3 follow-ups overdue and 3 due in the next week. Realistic names and descriptions, no placeholder text.
 
+### Light and dark mode
+
+- R35. A switch labelled "Dark mode" sits at the bottom of the sidebar, under the five sections, so it is on every page. Turning it on or off changes the mode at once, with no reload.
+- R36. The choice is kept in the browser (C11) and applied before the page first paints, so a reload or restart opens in the last mode chosen, with no flash of the other one. With nothing stored, or no browser storage available, the app opens in light mode.
+- R37. Everything follows the mode: the sidebar, every page, tables, forms, side panels, dialogs, toasts, the pipeline board and its cards, the stage tracker, the funnel, and the charts with their lines, bars, grid lines, axis labels and tooltips. Light mode looks exactly as it did before dark mode was added, apart from the switch.
+
 ### Security
 
 Accountable has no sign-in yet, so it protects the data by being reachable only from the user's own browser on this computer:
@@ -181,7 +187,7 @@ frontend/
     app/                  router, layout, sidebar built from one nav list, providers
     ui/                   shared pieces: DataTable, SidePanel, DeleteDialog, Badge, Field, Toast
     lib/                  API client, generated API types, format, dates, table helpers
-    theme/                CSS variables, fonts
+    theme/                CSS variables for light and dark mode, fonts, the mode switch's storage
     features/             organizations, contacts, deals, activities, pipeline, dashboard;
                           each holds its pages, forms, query hooks and tests
   vite.config.ts          proxies /api to the backend; CORS off
@@ -264,18 +270,20 @@ Backend: FastAPI, Uvicorn, SQLAlchemy Core, Alembic, Pydantic; pytest and httpx 
 
 ### D6. Visual layout and color
 
-The look is direction **A (Ledger)** in `docs/mockups/`. The `a-*.html` files and their screenshots are the visual reference for every screen. Directions B and C are kept for reference only. Where this spec states a rule, the spec wins; on look, the mockup wins.
+The look is direction **A (Ledger)** in `docs/mockups/`. The `a-*.html` files and their screenshots are the visual reference for every screen in light mode. Directions B and C are kept for reference only. Where this spec states a rule, the spec wins; on look, the mockup wins. The mockups have no dark versions, so dark mode follows the rules below and the brand skill.
 
 - **Layout.** Left sidebar (Midnight `#073B4C` background, Sea Mist text) with the wordmark "Accountable" and the five sections; active item marked with a Sea Green pill. Content area on page background `#F0F4F5`. White panels, 12px radius, no borders, a soft shadow for lift. No one-edge borders or top rule lines.
 - **Type.** Instrument Sans for everything; page titles 28px semibold. Instrument Serif italic for the one-line summary on the dashboard. JetBrains Mono for money, percentages, dates in tables and IDs.
-- **Color use.** Primary buttons Sea Green with Midnight text. Links and info badges Cerulean. Late and overdue Raspberry with white text. Sea Green and Marigold text on white is darkened (e.g. `#048A67`, `#B07D00`) to meet contrast. Colors come only from the CSS variables in `tokens.css`.
+- **Color use.** Primary buttons Sea Green with Midnight text. Links and info badges Cerulean. Late and overdue Raspberry with white text. Brand colors used as text on white are darkened (the `-ink` tokens) to meet contrast. Colors come only from the CSS variables in `tokens.css`.
+- **Dark mode.** Page background `#04232E`, black panels and cards, Sea Mist `#CDD8DB` ink, and a dimmer Sea Mist for muted text, as the brand sets out. The sidebar stays Midnight in both modes. Panels keep their radius and have no outline; shadows don't show on a dark page, so panels stand apart from the page by their color. Brand colors keep their hues: used as text, they are lightened to meet contrast on black; on filled badges, chips and buttons, the text color or a deeper shade of the fill is chosen to meet contrast. Washes, row hover, the board and grid lines become dark tints of the same hues. Primary buttons stay Sea Green with Midnight text. The dialog scrim darkens the page instead of tinting it.
+- **Contrast.** Dark mode meets WCAG AA: 4.5:1 for normal text, and 3:1 for large text (24px, or 18.66px bold) and for UI parts such as icons, focus rings, form field edges and chart lines and bars against their background. Light mode keeps the colors it has today. A few of them fall short of AA: white text on Cerulean and Raspberry fills (Lead badge, New and Lost stage chips, Late tag, Delete button) and Cerulean link text on white. That is a known gap, left for a later change, because this change keeps light mode as it is.
 - **Status badges.** Lead Cerulean, Qualified Marigold, Customer Sea Green.
 - **Stage colors.** As in C4. Used on pipeline column headers, card stage chips, funnel bars, the deal page's stage tracker and table stage badges.
 
 ### D7. Dashboard and pipeline visuals
 
-- **Dashboard.** Row of four KPI tiles; then line chart (revenue won, Sea Green line with a light area fill) and bar chart (deals won, Cerulean bars, current month lighter) side by side; then the funnel full width as horizontal bars in stage colors, with deal count and value per stage; then recent activity and follow-ups side by side, overdue follow-ups first in Raspberry. Charts and funnel have tooltips with full currency values. Gradients only in the line chart's area fill.
-- **Pipeline.** Six equal columns on a pale grey board. Each column has a white header with a stage-color swatch, the count, total value and expected revenue. Cards are white. Late cards get a Raspberry close date and a Late tag. Won and Lost cards are slightly muted. Board totals sit top right.
+- **Dashboard.** Row of four KPI tiles; then line chart (revenue won, Sea Green line with a light area fill) and bar chart (deals won, Cerulean bars, current month lighter) side by side; then the funnel full width as horizontal bars in stage colors, with deal count and value per stage; then recent activity and follow-ups side by side, overdue follow-ups first in Raspberry. Charts and funnel have tooltips with full currency values. Gradients only in the line chart's area fill. Charts take every color, including grid lines, axis labels and tooltips, from the CSS variables, so they follow the mode.
+- **Pipeline.** Six equal columns on a pale grey board (a dark tint in dark mode). Each column has a panel-colored header with a stage-color swatch, the count, total value and expected revenue. Cards are white in light mode and black in dark mode. Late cards get a Raspberry close date and a Late tag. Won and Lost cards are slightly muted. Board totals sit top right.
 - **Dragging.** A dragged card tilts and lifts. Other cards stay in place while dragging: in the card's own column a gap opens where it will land; in another column a Sea Green line marks the drop spot, and the card's old place fades.
 
 ### D8. Tables, record pages, forms and dialogs
@@ -294,5 +302,5 @@ Short labels ("New deal", "Log activity", "Mark done"), no exclamation marks, pl
 
 - **Type checks:** the generated API types match the backend, and the frontend and e2e code type-check.
 - **pytest:** stage rules (probability, close date, contact to customer, timeline entry), deals created Won or Lost, delete cascades and nulling, required-field validation and limits, move/reorder positions, dashboard figures against a small fixed dataset and a given `today`, seed mix and reset (including under a running app), migrations matching the table definitions, foreign keys and check constraints, no CORS headers and the host check.
-- **Vitest:** money and date formatting, late-deal check, client-side search and sort helpers, form validation schemas, the activity form, the delete dialog's messages, and optimistic board moves. Page tests render the real routes against a fake API (`src/test/`) and cover each page's lists, search, sort, filters, forms, server messages, deletes, empty states and load failures. Drag-and-drop is left to Playwright, since jsdom has no layout.
-- **Playwright (installed Chrome):** one spec per area (smoke, layout, organizations, contacts, deals, pipeline, activities, dashboard, persistence, security). Each test starts from freshly seeded data with a pinned date and fails on any console error or request to another host. The security spec checks that Vite gives another local origin no CORS permission.
+- **Vitest:** money and date formatting, late-deal check, client-side search and sort helpers, form validation schemas, the activity form, the delete dialog's messages, optimistic board moves, the mode switch and its storage (including storage being unavailable), and the contrast of every dark mode text and background token pair against WCAG AA. Page tests render the real routes against a fake API (`src/test/`) and cover each page's lists, search, sort, filters, forms, server messages, deletes, empty states and load failures. Drag-and-drop is left to Playwright, since jsdom has no layout.
+- **Playwright (installed Chrome):** one spec per area (smoke, layout, organizations, contacts, deals, pipeline, activities, dashboard, persistence, security, theme). The theme spec checks that the switch changes the mode on every section and that the choice survives a reload. Each test starts from freshly seeded data with a pinned date and fails on any console error or request to another host. The security spec checks that Vite gives another local origin no CORS permission.
