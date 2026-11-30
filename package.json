@@ -27,7 +27,7 @@
     "typecheck:web": "npm run typecheck -w frontend",
     "typecheck:e2e": "tsc -p e2e/tsconfig.json",
     "typecheck:py": "uv run ty check",
-    "secrets": "gitleaks git --no-banner --redact && gitleaks dir . --no-banner --redact --config .gitleaks-worktree.toml",
+    "secrets": "gitleaks git --no-banner --redact --verbose && gitleaks dir . --no-banner --redact --verbose --config .gitleaks-worktree.toml",
     "test": "npm run test:unit && playwright test",
     "test:unit": "npm run types:check && npm run typecheck:web && npm run typecheck:e2e && npm run test:web && npm run test:py",
     "test:web": "npm run test -w frontend",

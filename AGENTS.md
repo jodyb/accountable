@@ -18,6 +18,8 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after its g
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checks
 
 Run `npm run check` before calling any work done. It runs gitleaks, Prettier and ruff format, ESLint and ruff check (complexity at most 15), ty, then `npm test`: the API type check, tsc (app and e2e), Vitest and pytest (each at least 80% coverage), then Playwright. It stops and exits non-zero at the first failure. `npm run check:quick` is the same without Playwright. `npm run format` fixes formatting.
