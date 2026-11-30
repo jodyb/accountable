@@ -14,7 +14,7 @@ A dark mode with a toggle on every page, across every section. The toggle sits a
 - The choice is a display preference, so it is saved in the browser (localStorage), not through the API. spec.md records this as an exception to R4.
 - Light mode looks exactly as it does today, apart from the toggle.
 - Colors stay in one place, as tokens, with no scattered overrides.
-- Text in dark mode meets the same contrast rules as spec.md: WCAG AA, 4.5:1 for normal text and 3:1 for large text and UI parts such as icons and borders. spec.md gains this rule for both modes.
+- Text in dark mode meets the same contrast rules as spec.md: WCAG AA, 4.5:1 for normal text and 3:1 for large text and UI parts such as icons and borders. spec.md gains this rule for dark mode. Light mode keeps its colors, and spec.md records where they fall short of AA as a gap for a later change.
 - Charts, dialogs and messages follow the mode too.
 - No new dependencies unless the plan makes the case for one.
 
