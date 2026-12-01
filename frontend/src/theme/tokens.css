@@ -1,6 +1,25 @@
-/* Brand tokens. Every color in the app comes from here, so a dark mode can
-   later redefine these under a [data-theme="dark"] selector. Light only for now. */
+/* Brand tokens. Every color in the app comes from here. Light values sit on :root;
+   dark mode redefines them under [data-theme="dark"] on <html>, so no component
+   names a mode. Components use the role tokens and the brand hues, never
+   --midnight or --white directly, since those swap roles between modes. */
 :root {
+  /* Roles */
+  --ink: var(--midnight); /* body text */
+  --on-bright: var(--midnight); /* text on Sea Green, Marigold and Coral */
+  --on-strong: var(--white); /* text on the strong fills below */
+  --strong-cerulean: var(--cerulean);
+  --strong-raspberry: var(--raspberry);
+  --mix-base: var(--white); /* what stage tints mix toward */
+  --sidebar: var(--midnight);
+  --sidebar-ink: var(--seamist);
+  --sidebar-title: var(--white);
+  --overlay: var(--panel); /* side panels, dialogs and tooltips */
+  --toast: var(--midnight);
+  --toast-ink: var(--white);
+  --current-bar-opacity: 0.45; /* this month's bar, still filling up */
+  --field-ring: none; /* fields need an edge only where their fill is too close to the panel */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23073b4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
   /* Brand */
   --seagreen: #06d6a0;
   --seagreen-tint: #7de8cb;
@@ -49,4 +68,49 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   color-scheme: light;
+}
+
+/* Dark mode: brand surfaces (page #04232E, black panels, Sea Mist ink). Brand hues
+   used as text are lightened and the strong fills deepened to meet WCAG AA on black,
+   checked by contrast.test.ts. Shadows don't show on a dark page, so panels stand
+   apart by color alone. The sidebar and toasts stay Midnight. */
+[data-theme='dark'] {
+  --ink: var(--seamist);
+  --strong-cerulean: #0e6f90;
+  --strong-raspberry: #c42d52;
+  --mix-base: #000000;
+  --current-bar-opacity: 0.7;
+  --field-ring: inset 0 0 0 1px #5d7880;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdd8db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --seagreen-ink: #3ee0b5;
+  --marigold-ink: #ffc145;
+  --coral-ink: #f9a185;
+  --cerulean: #3aa8d0;
+  --cerulean-ink: #6cc3e3;
+  --raspberry-ink: #f6708f;
+
+  --page: #04232e;
+  --panel: #000000;
+  --overlay: #0b1d24; /* lifted, so an overlay over a black panel keeps its edge */
+  --board: #0a2c38;
+  --board-closed: #082834;
+  --soft: #0f2a33;
+  --grid: #17343e;
+  --muted: #8ea5ac;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --cerulean-wash: #082f3d;
+  --marigold-wash: #2e2410;
+  --coral-wash: #2f1a13;
+  --seagreen-wash: #06302a;
+  --raspberry-wash: #33111b;
+  --raspberry-field: #22090f;
+
+  --shadow: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
+  --shadow-lift: 0 14px 30px rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
 }

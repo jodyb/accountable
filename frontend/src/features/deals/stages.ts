@@ -15,12 +15,12 @@ export const DEFAULT_PROBABILITY: Record<Stage, number> = {
 
 /** New Cerulean, Qualified Marigold, Proposal Coral, Negotiation light Sea Green, Won Sea Green, Lost Raspberry. */
 export const STAGE_COLOR: Record<Stage, { bg: string; fg: string }> = {
-  New: { bg: 'var(--cerulean)', fg: 'var(--white)' },
-  Qualified: { bg: 'var(--marigold)', fg: 'var(--midnight)' },
-  Proposal: { bg: 'var(--coral)', fg: 'var(--midnight)' },
-  Negotiation: { bg: 'var(--seagreen-tint)', fg: 'var(--midnight)' },
-  Won: { bg: 'var(--seagreen)', fg: 'var(--midnight)' },
-  Lost: { bg: 'var(--raspberry)', fg: 'var(--white)' },
+  New: { bg: 'var(--strong-cerulean)', fg: 'var(--on-strong)' },
+  Qualified: { bg: 'var(--marigold)', fg: 'var(--on-bright)' },
+  Proposal: { bg: 'var(--coral)', fg: 'var(--on-bright)' },
+  Negotiation: { bg: 'var(--seagreen-tint)', fg: 'var(--on-bright)' },
+  Won: { bg: 'var(--seagreen)', fg: 'var(--on-bright)' },
+  Lost: { bg: 'var(--strong-raspberry)', fg: 'var(--on-strong)' },
 }
 
 export function isOpen(stage: Stage): boolean {

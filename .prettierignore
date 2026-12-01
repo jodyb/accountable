@@ -1,2 +1,4 @@
 # Generated from the backend's OpenAPI schema; types:check compares it byte for byte.
 frontend/src/lib/api-types.ts
+# Recorded by e2e/light-unchanged.spec.ts
+e2e/light-baseline.json

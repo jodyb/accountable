@@ -38,18 +38,18 @@ describe('stages', () => {
       Lost: 0,
     })
   })
-  it('uses the colors from concern 4', () => {
-    expect(STAGE_COLOR.New.bg).toBe('var(--cerulean)')
+  it('uses the colors from concern 4, with the strong fills for Cerulean and Raspberry', () => {
+    expect(STAGE_COLOR.New.bg).toBe('var(--strong-cerulean)')
     expect(STAGE_COLOR.Qualified.bg).toBe('var(--marigold)')
     expect(STAGE_COLOR.Proposal.bg).toBe('var(--coral)')
     expect(STAGE_COLOR.Negotiation.bg).toBe('var(--seagreen-tint)')
     expect(STAGE_COLOR.Won.bg).toBe('var(--seagreen)')
-    expect(STAGE_COLOR.Lost.bg).toBe('var(--raspberry)')
+    expect(STAGE_COLOR.Lost.bg).toBe('var(--strong-raspberry)')
   })
-  it('uses white text on Cerulean and Raspberry, Midnight on the rest', () => {
-    expect(STAGE_COLOR.New.fg).toBe('var(--white)')
-    expect(STAGE_COLOR.Lost.fg).toBe('var(--white)')
+  it('uses the text role that matches each fill', () => {
+    expect(STAGE_COLOR.New.fg).toBe('var(--on-strong)')
+    expect(STAGE_COLOR.Lost.fg).toBe('var(--on-strong)')
     for (const s of ['Qualified', 'Proposal', 'Negotiation', 'Won'] as const)
-      expect(STAGE_COLOR[s].fg).toBe('var(--midnight)')
+      expect(STAGE_COLOR[s].fg).toBe('var(--on-bright)')
   })
 })

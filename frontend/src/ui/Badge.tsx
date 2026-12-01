@@ -11,9 +11,9 @@ export function Badge({ bg, fg, children }: { bg: string; fg: string; children: 
 }
 
 export const STATUS_STYLE: Record<Status, { label: string; bg: string; fg: string }> = {
-  lead: { label: 'Lead', bg: 'var(--cerulean)', fg: 'var(--white)' },
-  qualified: { label: 'Qualified', bg: 'var(--marigold)', fg: 'var(--midnight)' },
-  customer: { label: 'Customer', bg: 'var(--seagreen)', fg: 'var(--midnight)' },
+  lead: { label: 'Lead', bg: 'var(--strong-cerulean)', fg: 'var(--on-strong)' },
+  qualified: { label: 'Qualified', bg: 'var(--marigold)', fg: 'var(--on-bright)' },
+  customer: { label: 'Customer', bg: 'var(--seagreen)', fg: 'var(--on-bright)' },
 }
 
 export function StatusBadge({ status }: { status: Status }) {
@@ -25,9 +25,11 @@ export function StatusBadge({ status }: { status: Status }) {
   )
 }
 
-export function Avatar({ name, color = 'var(--soft)' }: { name: string; color?: string }) {
+/** `color` is a bright brand fill (Sea Green, Marigold, Coral); without one it sits on the soft surface. */
+export function Avatar({ name, color }: { name: string; color?: string }) {
+  const style = color ? { background: color, color: 'var(--on-bright)' } : undefined
   return (
-    <span className="avt" style={{ background: color }} aria-hidden>
+    <span className="avt" style={style} aria-hidden>
       {initials(name)}
     </span>
   )

@@ -107,7 +107,7 @@ export function DealsWonChart({ months }: { months: Dashboard['months'] }) {
               <Cell
                 key={p.month}
                 fill="var(--cerulean)"
-                fillOpacity={i === data.length - 1 ? 0.45 : 1}
+                fillOpacity={i === data.length - 1 ? 'var(--current-bar-opacity)' : 1}
               />
             ))}
             <LabelList dataKey="won" position="top" />

@@ -11,7 +11,7 @@ body {
 }
 body {
   font-family: var(--font-sans);
-  color: var(--midnight);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -67,8 +67,8 @@ svg {
   min-height: 100vh;
 }
 .side {
-  background: var(--midnight);
-  color: var(--seamist);
+  background: var(--sidebar);
+  color: var(--sidebar-ink);
   padding: 22px 16px;
   display: flex;
   flex-direction: column;
@@ -82,7 +82,7 @@ svg {
   gap: 10px;
   font-weight: 700;
   font-size: 18px;
-  color: var(--white);
+  color: var(--sidebar-title);
   padding: 4px 8px 26px;
   letter-spacing: -0.01em;
 }
@@ -91,7 +91,7 @@ svg {
   height: 30px;
   border-radius: 9px;
   background: var(--seagreen);
-  color: var(--midnight);
+  color: var(--on-bright);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -114,8 +114,60 @@ svg {
 }
 .side nav a.active {
   background: var(--seagreen);
-  color: var(--midnight);
+  color: var(--on-bright);
   font-weight: 600;
+}
+.mode-switch {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--sidebar-ink);
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.mode-switch:hover {
+  background: var(--sidebar-hover);
+}
+.mode-switch:focus-visible {
+  outline: 2px solid var(--sidebar-ink);
+  outline-offset: 2px;
+}
+.ms-track {
+  margin-left: auto;
+  width: 32px;
+  height: 18px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px var(--sidebar-ink);
+  position: relative;
+}
+.ms-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sidebar-ink);
+  transition: transform 0.15s;
+}
+.mode-switch[aria-checked='true'] .ms-track {
+  background: var(--seagreen);
+  box-shadow: none;
+}
+.mode-switch[aria-checked='true'] .ms-knob {
+  background: var(--on-bright);
+  transform: translateX(14px);
+}
+/* The switch takes the free space above it, so the footer sits right under it. */
+.mode-switch + .side-foot {
+  margin-top: 0;
 }
 .side-foot {
   margin-top: auto;
@@ -130,7 +182,7 @@ svg {
   height: 32px;
   border-radius: 50%;
   background: var(--marigold);
-  color: var(--midnight);
+  color: var(--on-bright);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -170,7 +222,7 @@ h2 {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 21px;
-  color: var(--midnight);
+  color: var(--ink);
   margin-top: 6px;
 }
 .crumbs {
@@ -200,7 +252,7 @@ h2 {
   padding: 9px 14px;
   border-radius: 9px;
   background: var(--seagreen);
-  color: var(--midnight);
+  color: var(--on-bright);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -208,6 +260,7 @@ h2 {
 }
 .btn.ghost {
   background: var(--panel);
+  color: var(--ink);
   box-shadow: var(--shadow);
 }
 .btn.sm {
@@ -215,8 +268,8 @@ h2 {
   font-size: 12px;
 }
 .btn.danger {
-  background: var(--raspberry);
-  color: var(--white);
+  background: var(--strong-raspberry);
+  color: var(--on-strong);
 }
 .btn.danger-t {
   color: var(--raspberry-ink);
@@ -284,7 +337,7 @@ h2 {
   background: none;
   padding: 9px 0;
   width: 100%;
-  color: var(--midnight);
+  color: var(--ink);
 }
 .sbox:focus-within {
   box-shadow:
@@ -314,8 +367,8 @@ h2 {
   background: none;
 }
 .seg button.on {
-  background: var(--midnight);
-  color: var(--white);
+  background: var(--ink);
+  color: var(--panel);
 }
 .seg .c {
   font: 11px var(--font-mono);
@@ -360,7 +413,7 @@ h2 {
   gap: 4px;
 }
 .tbl th.sorted {
-  color: var(--midnight);
+  color: var(--ink);
 }
 .tbl th .sa {
   opacity: 0.35;
@@ -413,7 +466,7 @@ h2 {
   place-items: center;
   font-size: 11px;
   font-weight: 700;
-  color: var(--midnight);
+  color: var(--ink);
   background: var(--soft);
 }
 .badge {
@@ -433,8 +486,8 @@ h2 {
   font: 600 10px/1 var(--font-sans);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: var(--raspberry);
-  color: var(--white);
+  background: var(--strong-raspberry);
+  color: var(--on-strong);
   padding: 4px 6px;
   border-radius: 5px;
   margin-left: 6px;
@@ -458,7 +511,7 @@ h2 {
 }
 .acts button:hover {
   background: var(--soft);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .acts button.del:hover {
   color: var(--raspberry-ink);
@@ -575,7 +628,7 @@ h2 {
   color: var(--muted);
 }
 .tline li.stage_change .tx b {
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 600;
 }
 .fi {
@@ -621,8 +674,8 @@ h2 {
   color: var(--cerulean-ink);
 }
 .chip.over {
-  background: var(--raspberry);
-  color: var(--white);
+  background: var(--strong-raspberry);
+  color: var(--on-strong);
 }
 .chip.done {
   background: var(--seagreen-wash);
@@ -684,7 +737,7 @@ h2 {
   top: 16px;
   bottom: 16px;
   width: 440px;
-  background: var(--panel);
+  background: var(--overlay);
   border-radius: 18px;
   padding: 24px;
   z-index: 11;
@@ -722,7 +775,7 @@ h2 {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: var(--midnight);
+  color: var(--ink);
   cursor: pointer;
 }
 .field {
@@ -752,6 +805,7 @@ h2 {
   min-height: 40px;
   width: 100%;
   outline: none;
+  box-shadow: var(--field-ring);
 }
 .in:focus {
   box-shadow: inset 0 0 0 2px var(--cerulean);
@@ -769,7 +823,7 @@ textarea.in {
 }
 select.in {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23073b4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--chevron);
   background-position: right 12px center;
   background-size: 16px 16px;
   background-repeat: no-repeat;
@@ -810,7 +864,7 @@ select.in {
   top: 50%;
   transform: translate(-50%, -50%);
   width: 460px;
-  background: var(--panel);
+  background: var(--overlay);
   border-radius: 18px;
   padding: 26px;
   z-index: 11;
@@ -848,8 +902,8 @@ select.in {
   outline: none;
 }
 .toast {
-  background: var(--midnight);
-  color: var(--white);
+  background: var(--toast);
+  color: var(--toast-ink);
   border-radius: 12px;
   padding: 12px 16px;
   box-shadow: var(--shadow-overlay);
@@ -859,7 +913,7 @@ select.in {
   align-items: center;
 }
 .toast.bad {
-  background: var(--raspberry);
+  background: var(--strong-raspberry);
 }
 
 /* Dashboard */
@@ -917,7 +971,7 @@ select.in {
   fill: var(--muted);
 }
 .tip {
-  background: var(--panel);
+  background: var(--overlay);
   border-radius: 10px;
   box-shadow: var(--shadow-overlay);
   padding: 8px 12px;
@@ -1029,8 +1083,8 @@ select.in {
   border-radius: 99px;
 }
 .pill.rasp {
-  background: var(--raspberry);
-  color: var(--white);
+  background: var(--strong-raspberry);
+  color: var(--on-strong);
 }
 
 /* Pipeline */
@@ -1105,7 +1159,7 @@ select.in {
   gap: 6px;
 }
 .col-m b {
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 500;
 }
 .cards {
@@ -1204,5 +1258,5 @@ select.in {
 }
 .add:hover {
   background: var(--sidebar-hover);
-  color: var(--midnight);
+  color: var(--ink);
 }

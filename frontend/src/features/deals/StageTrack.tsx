@@ -15,8 +15,8 @@ export function StageTrack({ stage }: { stage: Stage }) {
             ? { background: STAGE_COLOR[s].bg, color: STAGE_COLOR[s].fg }
             : done
               ? {
-                  background: `color-mix(in srgb, ${STAGE_COLOR[s].bg} 35%, var(--white))`,
-                  color: 'var(--midnight)',
+                  background: `color-mix(in srgb, ${STAGE_COLOR[s].bg} 35%, var(--mix-base))`,
+                  color: 'var(--ink)',
                 }
               : undefined
         return (

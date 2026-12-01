@@ -2,6 +2,8 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built, Phases 1 to 8. Every automated check in the plan's Proof section is in place and passing. The manual checks that need a person (below) are still to do.
 
+Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, on the `dark-mode` branch. `npm run check` passes.
+
 ## Prerequisites
 
 - Node 24 or later (26 is the target)
@@ -26,6 +28,8 @@ The first start creates `backend/data/accountable.db` and fills it with sample d
 | `npm run format` | Fixes formatting with Prettier and ruff format |
 | `npm test` | API type check, TypeScript checks, Vitest and pytest (80% coverage each), then Playwright; fails if any fail |
 | `npm run types` | Regenerates `frontend/src/lib/api-types.ts` after an API change |
+| `CAPTURE=1 npx playwright test capture` | Retakes the dashboard and pipeline screenshots in both modes into `docs/changes/dark-mode/` |
+| `RECORD_LIGHT=1 npx playwright test light-unchanged` | Re-records `e2e/light-baseline.json`; only when a light mode color is meant to change |
 
 `npm test` starts its own servers on ports 8100 and 5174 with a database in a temp folder, so it never touches your data and can run alongside `npm run dev`.
 
@@ -54,9 +58,13 @@ Review the file it writes in `backend/migrations/versions/`, and commit it with 
 
 - **Harness, CI:** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans the whole history first, then sets up Node 26 and uv and runs `npm run check` with the runner's Google Chrome. A failed run uploads the Playwright HTML report and traces as the `playwright-report` artifact. It uses no secrets.
 
-Test counts: 166 pytest, 128 Vitest, 45 Playwright.
+Test counts: 166 pytest, 128 Vitest, 45 Playwright (before dark mode).
 
 - **Mockup review (M5):** all ten screens captured at 1440px and compared with their `a-` mockups. Fixed: a global `.ghost` rule from the pipeline drag faded every secondary button to 35% opacity (now `.card-leaving`, with an e2e check); stage names in timeline entries are now bold; selects use the mockup's chevron.
+
+- **Dark mode:** colors live in `frontend/src/theme/tokens.css`. Components use role tokens (`--ink`, `--on-bright`, `--on-strong`, `--strong-cerulean`, `--strong-raspberry`, `--overlay`, `--toast`, `--sidebar`, `--field-ring` and others) instead of `--midnight` and `--white`; `[data-theme='dark']` redefines them. The "Dark mode" switch (`app/ModeSwitch.tsx`) sits under the nav and saves to `localStorage` (`theme/mode.ts`); an inline script in `index.html` applies the saved mode before the first paint. Proof: `contrast.test.ts` checks each dark text and background pair against WCAG AA; `e2e/theme.spec.ts` covers the switch, reload, no flash, overlays and charts; `e2e/light-unchanged.spec.ts` compares light mode's computed colors with a baseline recorded before the change. Screenshots are in `docs/changes/dark-mode/`.
+
+Test counts after dark mode: 166 pytest, 204 Vitest, 58 Playwright (plus 4 capture tests, skipped unless `CAPTURE=1`).
 
 ## Review findings (`docs/review.md`, branch `mvp` against `main`)
 
@@ -82,6 +90,11 @@ Test counts: 166 pytest, 128 Vitest, 45 Playwright.
 - **M8:** a person uses every section and action in Chrome with the console open, as a salesperson would.
 
 ## Decisions made while building
+
+- Dark mode: side panels, dialogs and chart tooltips use `--overlay`, a slightly lighter surface than the black panels. In the hand check, a black dialog over a black panel lost its edge.
+- Dark mode: this month's bar on the deals won chart takes its opacity from `--current-bar-opacity` (0.45 light, 0.7 dark). At 0.45 it fell below 3:1 on black.
+- Dark mode: form fields get a 1px edge (`--field-ring`, `none` in light) and the select chevron is a token, since its color is baked into an SVG data URL.
+- The light baseline stores each distinct set of colors once (about 440 KB instead of 1 MB) and is left out of Prettier.
 
 - `POST /deals/{id}/move` lives in `crm/pipeline.py` because it answers with the board; the position logic it uses is in `crm/deals.py`.
 - `crm/queries.py` holds three selects (deal, contact and activity rows with their linked names) that several modules need. Keeping them in the resource modules would have made those modules import each other.
