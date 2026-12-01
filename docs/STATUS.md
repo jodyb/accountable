@@ -2,7 +2,7 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built, Phases 1 to 8. Every automated check in the plan's Proof section is in place and passing. The manual checks that need a person (below) are still to do.
 
-Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, on the `dark-mode` branch. `npm run check` passes.
+Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, on the `dark-mode` branch. `npm run check` passes. Phase 4's browser check covered all five sections and one organization, contact and deal page, each in both modes, plus a side panel and the delete dialog in dark mode; the console showed no errors. It was scripted Chrome screenshots, reviewed by Claude, not a person clicking through. The `dark-mode` commits haven't run in CI yet, so the light baseline (recorded on macOS) is unproven on Ubuntu until the branch is pushed.
 
 ## Prerequisites
 

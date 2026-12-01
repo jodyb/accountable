@@ -6,6 +6,7 @@ import { expect, panel, rows, test, toast } from './helpers'
 const PAGE_LIGHT = 'rgb(240, 244, 245)'
 const PAGE_DARK = 'rgb(4, 35, 46)'
 const BLACK = 'rgb(0, 0, 0)'
+const MIDNIGHT = 'rgb(7, 59, 76)'
 
 const modeSwitch = (page: Page) => page.getByRole('switch', { name: 'Dark mode' })
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme)
@@ -71,12 +72,13 @@ test('the choice survives a reload and applies before the app mounts', async ({ 
     await held
     await route.continue()
   })
-  const reload = page.reload()
+  // Wait for the new document, so nothing below can read the old page's attribute.
+  await page.reload({ waitUntil: 'commit' })
   await page.waitForFunction(() => document.documentElement.dataset.theme !== undefined)
   expect(await theme(page)).toBe('dark')
   expect(await page.evaluate(() => document.getElementById('root')!.childElementCount)).toBe(0)
   release()
-  await reload
+  await page.waitForLoadState('load')
   await page.unroute('**/src/main.tsx')
 
   await expect(modeSwitch(page)).toHaveAttribute('aria-checked', 'true')
@@ -93,7 +95,7 @@ test('turning the switch off returns to light, and that is remembered too', asyn
   expect(await theme(page)).toBe('light')
 })
 
-test('side panels, dialogs, toasts and chart tooltips are dark in dark mode', async ({ page }) => {
+test('side panels, dialogs and chart tooltips are dark; toasts stay Midnight', async ({ page }) => {
   await turnOnDark(page)
 
   const won = page.getByTestId('won-chart')
@@ -102,7 +104,10 @@ test('side panels, dialogs, toasts and chart tooltips are dark in dark mode', as
   await expectDarkSurface(page.getByTestId('chart-tooltip'))
 
   await page.getByRole('list', { name: 'Follow-ups' }).getByRole('checkbox').first().check()
-  await expectDarkSurface(toast(page, 'Follow-up marked done.'))
+  // D6: toasts are Midnight in both modes, so check that rather than "dark".
+  const done = toast(page, 'Follow-up marked done.')
+  await expect(done).toBeVisible()
+  expect(await background(done)).toBe(MIDNIGHT)
 
   await page.goto('/contacts')
   await page.getByRole('button', { name: 'New contact' }).click()
