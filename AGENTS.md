@@ -24,6 +24,8 @@ At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 Run `npm run check` before calling any work done. It runs gitleaks, Prettier and ruff format, ESLint and ruff check (complexity at most 15), ty, then `npm test`: the API type check, tsc (app and e2e), Vitest and pytest (each at least 80% coverage), then Playwright. It stops and exits non-zero at the first failure. `npm run check:quick` is the same without Playwright. `npm run format` fixes formatting.
 
+CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, so it never runs the end-to-end tests. `npm run check` on this computer is their only run: run it before every merge.
+
 Hooks also run checks. Git's pre-commit hook (lefthook, `lefthook.yml`) formats staged files, then runs lint, type checks and gitleaks. It needs gitleaks installed. In Claude Code, a Stop hook runs `npm run check:quick` when a turn ends and sends any failure back once. A PreToolUse hook refuses edits to `.env`, which belongs to the user.
 
 Fix what the checks find. Don't skip tests or weaken a rule, threshold or allowlist without asking. The tests use their own servers (ports 8100 and 5174) and a temp database, so they are safe to run alongside `npm run dev`.

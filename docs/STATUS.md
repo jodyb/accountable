@@ -2,7 +2,7 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built, Phases 1 to 8. Every automated check in the plan's Proof section is in place and passing. The manual checks that need a person (below) are still to do.
 
-Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, on the `dark-mode` branch. `npm run check` passes. Phase 4's browser check covered all five sections and one organization, contact and deal page, each in both modes, plus a side panel and the delete dialog in dark mode; the console showed no errors. It was scripted Chrome screenshots, reviewed by Claude, not a person clicking through. The `dark-mode` commits haven't run in CI yet, so the light baseline (recorded on macOS) is unproven on Ubuntu until the branch is pushed.
+Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, and merged into `main`. `npm run check` passes. Phase 4's browser check covered all five sections and one organization, contact and deal page, each in both modes, plus a side panel and the delete dialog in dark mode; the console showed no errors. It was scripted Chrome screenshots, reviewed by Claude, not a person clicking through. CI leaves out the end-to-end tests, so the light baseline (`e2e/light-baseline.json`, recorded on macOS) is checked only on your computer, never on Linux.
 
 ## Prerequisites
 
@@ -56,7 +56,7 @@ Review the file it writes in `backend/migrations/versions/`, and commit it with 
 
 - **Harness, hooks:** a lefthook pre-commit hook (`lefthook.yml`, installed by `npm install`) formats staged files with Prettier and ruff and restages them, then runs lint, type checks and `gitleaks git --staged`. It skips the tests. Claude Code hooks in `.claude/settings.json`: a Stop hook (`.claude/hooks/check-on-stop.mjs`) runs `npm run check:quick` when there are uncommitted changes and sends a failure back once. A PreToolUse hook (`.claude/hooks/protect-env.mjs`) refuses file edits to `.env*` (except `.env.example`) and any shell command naming one.
 
-- **Harness, CI:** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans the whole history first, then sets up Node 26 and uv and runs `npm run check` with the runner's Google Chrome. A failed run uploads the Playwright HTML report and traces as the `playwright-report` artifact. It uses no secrets.
+- **Harness, CI:** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks (checksum verified) and scans the whole history first, then sets up Node 26 and uv and runs `npm run check:quick`. It leaves out the end-to-end tests, which took most of each 15-minute run, so they run only on your computer in `npm run check`: run it before every merge. It uses no secrets.
 
 Test counts: 166 pytest, 128 Vitest, 45 Playwright (before dark mode).
 
