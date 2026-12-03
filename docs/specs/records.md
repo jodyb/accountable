@@ -1,6 +1,6 @@
 # Spec: Organizations, contacts and deals: tables, forms and record pages
 
-The tables, side panel forms, delete dialogs and record pages shared by the three kinds of record. Rules only deals follow are in [deals.md](deals.md); timelines are in [activities.md](activities.md).
+The tables, side panel forms, delete dialogs and record pages shared by the three kinds of record. Rules only deals follow are in [deals.md](deals.md); timelines are in [activities.md](activities.md); who added and changed a record is in [sign-in.md](sign-in.md). The top bar's search across all three is in [top-bar.md](top-bar.md).
 
 Part of the spec: [docs/spec.md](../spec.md) has the summary of the whole product and the index of every area. IDs (C for decisions, R for requirements, D for design) are numbered across the whole spec.
 
@@ -24,11 +24,12 @@ Part of the spec: [docs/spec.md](../spec.md) has the summary of the whole produc
 - R13. Organization page: details, its contacts table, its deals table, and Edit/Delete.
 - R14. Contact page: details, a link to the organization, their deals, and a timeline.
 - R15. Deal page: a stage tracker across the top, details (with organization and main contact links and the date of the last activity), and a timeline.
+- On every record page, the details end with who added the record and who last changed it (R43).
 
 ## Design
 
 ### D8. Tables, record pages, forms and dialogs
 
 - **Tables.** Sortable column headings with an arrow, initials avatars, sticky header, row hover in a light tint of the page background, Edit and Delete as icon buttons at row end. Empty states say what to do: "No deals yet. Add one with New deal."
-- **Record pages.** An About panel on the left and linked records and the timeline on the right; a stage tracker across the top of the deal page.
+- **Record pages.** An About panel on the left, ending with who added and last changed the record (D10), and linked records and the timeline on the right; a stage tracker across the top of the deal page.
 - **Forms and dialogs.** Add and Edit open a side panel from the right; Delete opens a centred dialog with a Raspberry button, as in `a-contact-new` and `a-organization-delete`.

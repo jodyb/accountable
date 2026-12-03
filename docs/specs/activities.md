@@ -15,10 +15,10 @@ Rules that settle questions the product description leaves open. The requirement
 
 ### Timelines
 
-- R16. Timelines list activities newest first by date, with type icon, description, date, the linked deal (on a contact page) or contact (on a deal page), and follow-up state (upcoming, overdue or done). Each entry except stage changes has Edit and Delete. A "Log activity" button opens the activity form.
+- R16. Timelines list activities newest first by date, with type icon, description, date, who added it (R43), the linked deal (on a contact page) or contact (on a deal page), and follow-up state (upcoming, overdue or done). Each entry except stage changes has Edit and Delete. A "Log activity" button opens the activity form.
 
 ### Activities and follow-ups
 
 - R17. Activity form: type (note, call, email), contact and/or deal, description, date (defaults to today), optional follow-up date, and a "Follow-up done" checkbox that is only available with a follow-up date. Picking a deal fills in its main contact when no contact is chosen yet. An activity saved without a follow-up date is saved as not done, so a follow-up added later starts open.
 - R18. An activity with a follow-up date and not done is a follow-up task. On the dashboard it is overdue if the date is before today, otherwise upcoming. Ticking it done removes it from the dashboard.
-- R19. A stage change writes a `stage_change` activity on the deal (and its main contact at that moment), description "Moved from {old} to {new}", date today.
+- R19. A stage change writes a `stage_change` activity on the deal (and its main contact at that moment), description "Moved from {old} to {new}", date today, added by the person who changed the stage (C17).

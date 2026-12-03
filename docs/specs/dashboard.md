@@ -18,7 +18,7 @@ Rules that settle questions the product description leaves open. The requirement
 - R28. Line chart: revenue won per month, last 12 months including the current one, empty months as zero.
 - R29. Bar chart: deals won per month, same 12 months.
 - R30. Funnel of value by stage (C5), with deal count and value per stage, in stage colors.
-- R31. Recent activity: latest 10 activities across all records, including stage changes, each linking to its deal or contact.
+- R31. Recent activity: latest 10 activities across all records, including stage changes, each showing who added it (R43) and linking to its deal or contact.
 - R32. Follow-ups: overdue first (Raspberry), then upcoming by date, each with a done checkbox and a link to its record.
 - R33. Figures are computed by the backend from live data, so they match the tables and reflect changes on the next load.
 - The header shows today's date, a one-line summary (open deals and their value, follow-ups overdue), and "Log activity" and "New deal" buttons.

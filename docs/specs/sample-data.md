@@ -14,4 +14,4 @@ Rules that settle questions the product description leaves open. The requirement
 
 ### Sample data
 
-- R34. About 15 organizations across at least 6 industries; 40 contacts covering all three statuses; 40 deals covering all six stages, with Won and Lost spread over the past 12 months, open deals closing in the coming months, and 3 to 5 late; about 100 activities across all user types, with at least 3 follow-ups overdue and 3 due in the next week. Realistic names and descriptions, no placeholder text.
+- R34. About 15 organizations across at least 6 industries; 40 contacts covering all three statuses; 40 deals covering all six stages, with Won and Lost spread over the past 12 months, open deals closing in the coming months, and 3 to 5 late; about 100 activities across all user types, with at least 3 follow-ups overdue and 3 due in the next week. Realistic names and descriptions, no placeholder text. The Sample data user (C16) added every sample record and activity, and none has been changed since. A new Supabase database gets the sample data on its first start (R3); `npm run seed` never touches it.
