@@ -22,7 +22,7 @@ os.environ["ACCOUNTABLE_DB"] = str(
 import pytest
 from fastapi.testclient import TestClient
 
-from accountable import auth, db, migrate
+from accountable import auth, config, db, migrate
 from accountable.main import create_app
 from tests.factories import LOCAL, TEST_ISSUER, TEST_KEYS, signed_in
 
@@ -52,6 +52,12 @@ def test_keys():
     auth.set_key_source(TEST_KEYS, TEST_ISSUER)
     yield
     auth.set_key_source(None)
+
+
+@pytest.fixture(autouse=True)
+def no_frontend_build(monkeypatch, tmp_path):
+    """Tests see no built frontend unless they make one, whatever `npm run build` left on disk."""
+    monkeypatch.setattr(config, "frontend_dist", lambda: tmp_path / "no-build")
 
 
 @pytest.fixture(scope="session")

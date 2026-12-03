@@ -3,7 +3,7 @@
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -70,6 +70,9 @@ def test_router() -> APIRouter:
     return router
 
 
+ALL_METHODS = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+
+
 def serve_frontend(app: FastAPI) -> None:
     """The built frontend on the same origin as /api (R49), when `npm run build` has made it."""
     dist = config.frontend_dist().resolve()
@@ -77,9 +80,10 @@ def serve_frontend(app: FastAPI) -> None:
     if not index.is_file():
         return
 
-    @app.get("/{path:path}", include_in_schema=False)
-    def frontend(path: str):
-        if path == "api" or path.startswith("api/"):
+    # Every method, so an unknown /api path is a 404 whatever the method, not a 405 from here.
+    @app.api_route("/{path:path}", methods=list(ALL_METHODS), include_in_schema=False)
+    def frontend(request: Request, path: str):
+        if path == "api" or path.startswith("api/") or request.method not in {"GET", "HEAD"}:
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
         file = (dist / path).resolve()
         if path and file.is_file() and file.is_relative_to(dist):

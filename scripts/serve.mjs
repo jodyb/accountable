@@ -18,6 +18,11 @@ if (mode === 'dev') {
   delete process.env.DATABASE_URL
   args.push('--port', '8000', '--reload', '--reload-dir', 'backend/accountable')
 } else {
+  // Without the built pages the server would answer every page with a bare 404 (R49).
+  if (!existsSync('frontend/dist/index.html')) {
+    console.error('The frontend is not built. Run `npm run build` first, then `npm start`.')
+    process.exit(1)
+  }
   args.push('--port', process.env.PORT ?? '8000')
   // Reachable from outside only on Render; locally it stays on this computer.
   if (process.env.RENDER) args.push('--host', '0.0.0.0')

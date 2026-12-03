@@ -42,11 +42,21 @@ def test_nothing_outside_dist_is_served(served):
     assert "outside dist" not in response.text
 
 
-def test_unknown_api_paths_stay_json_404s(served):
-    for path in ("/api/unknown", "/api"):
-        response = served.get(path)
-        assert response.status_code == 404
-        assert response.json() == {"detail": "Not Found"}
+@pytest.mark.parametrize("method", ["GET", "POST", "PATCH", "DELETE"])
+@pytest.mark.parametrize("path", ["/api/unknown", "/api", "/api/test/auth/auth/v1/token"])
+def test_unknown_api_paths_stay_json_404s_for_every_method(served, method, path):
+    response = served.request(method, path)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+def test_only_get_serves_a_page(served):
+    assert served.post("/deals/3").status_code == 404
+    assert served.head("/deals/3").status_code == 200
+
+
+def test_real_api_routes_still_answer(served):
+    assert served.get("/api/health").json() == {"status": "ok"}
 
 
 def test_without_a_build_nothing_is_mounted(engine, tmp_path, monkeypatch):
