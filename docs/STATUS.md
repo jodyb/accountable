@@ -81,7 +81,7 @@ Test counts after dark mode: 166 pytest, 204 Vitest, 58 Playwright (plus 4 captu
 
 ## Docs layout
 
-`docs/spec.md` describes the whole product as it stands and is the authority. Each change keeps its intent and plan in `docs/changes/<branch name>/`; the MVP's are in `docs/changes/mvp/`. See `AGENTS.md`.
+`docs/spec.md` and the area files in `docs/specs/` describe the whole product as it stands and are the authority. `docs/spec.md` is the summary, with an index of the area files. Each change keeps its intent and plan in `docs/changes/<branch name>/`; the MVP's are in `docs/changes/mvp/`. See `AGENTS.md`.
 
 ## Still to do (manual checks)
 

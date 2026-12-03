@@ -4,7 +4,7 @@
 
 Read these first, in this order:
 
-1. `docs/spec.md`: the whole product as it stands today. It is the authority on what Accountable does.
+1. `docs/spec.md`: a short summary of the whole product as it stands today, with an index of the area files in `docs/specs/`. Together they are the spec, the authority on what Accountable does. Read the summary first, then only the area files the current change touches.
 2. `docs/TECH_STACK.md`: the stack
 3. `docs/STATUS.md`: how to run it and what's done so far
 4. `docs/STANDARDS.md`: the coding guidelines all code follows
@@ -14,7 +14,7 @@ Read these first, in this order:
 Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch (for example `docs/changes/mvp/` for the `mvp` branch). It holds that change's `intent.md` (what the change is for) and `plan.md` (how it gets built and proved).
 
 - Read only the current change's folder, the one matching the branch you're on. Other folders are history: don't read them or follow them.
-- A change updates `docs/spec.md` so the spec still describes the whole product when the change is done.
+- A change updates the area files in `docs/specs/` that it affects, and `docs/spec.md` when the summary or the index changes, in the same change, so the spec still describes the whole product when the change is done.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

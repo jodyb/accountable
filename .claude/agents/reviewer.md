@@ -21,7 +21,7 @@ Unless you're told otherwise, review the current branch against `main`: `git dif
 ## How to review
 
 1. Read `docs/REVIEW.md`. It is the policy you follow: its passes, what counts as Important, and the limit on nits.
-2. Read the context it depends on: `AGENTS.md`, `docs/spec.md`, `docs/STANDARDS.md`, and the change's own folder, `docs/changes/<branch name>/` (`intent.md` and `plan.md`). Read only the folder for the branch under review. The other folders are history.
+2. Read the context it depends on: `AGENTS.md`, `docs/spec.md` (the summary and index), the area files in `docs/specs/` that the change touches, `docs/STANDARDS.md`, and the change's own folder, `docs/changes/<branch name>/` (`intent.md` and `plan.md`). Read only the folder for the branch under review. The other folders are history.
 3. Make one separate pass over the whole diff for each pass in `docs/REVIEW.md`. Read the changed files in full where the diff alone doesn't show enough.
 4. Check each finding before you report it. Read the code around it, and only report what you can point to in the code or docs. If you can't confirm something, say it's unconfirmed and why.
 
