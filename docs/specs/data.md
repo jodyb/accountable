@@ -47,7 +47,7 @@ Rules that settle questions the product description leaves open. The requirement
 
 ### D4. API (JSON under `/api`)
 
-Every route needs a signed-in user (R41), except `GET /health` and `GET /auth-config`.
+Every route needs a signed-in user (R41), except `GET /health`, `GET /auth-config` and the test-mode routes under `/test`.
 
 - `GET /health`.
 - `GET /auth-config`: `{supabase_url, publishable_key}`, which the sign-in screen needs and which are public. Either is null when it isn't set, and the sign-in screen then says so (R38).

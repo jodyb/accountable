@@ -27,7 +27,7 @@ Rules that settle questions the product description leaves open. The requirement
 
 ### Every request is checked
 
-- R41. Every API route except `GET /api/health` and `GET /api/auth-config` needs an `Authorization: Bearer <access token>` header. A token that is missing, malformed, expired or wrongly signed gets 401 with `{"detail": "Sign in to continue."}`. A token is valid when one of the project's published Supabase signing keys signed it, it hasn't expired, its audience is `authenticated`, and its issuer is the Auth service at `SUPABASE_URL`.
+- R41. Every API route except `GET /api/health`, `GET /api/auth-config` and the test-mode routes under `/api/test` (C18) needs an `Authorization: Bearer <access token>` header. A token that is missing, malformed, expired or wrongly signed gets 401 with `{"detail": "Sign in to continue."}`. A token is valid when one of the project's published Supabase signing keys signed it, it hasn't expired, its audience is `authenticated`, and its issuer is the Auth service at `SUPABASE_URL`.
 - R42. The person making a request is taken only from the token's subject. Nothing else in a request (body, query or other header) names a person, and no request can set who added or changed a record, or when.
 
 ### Who added it
