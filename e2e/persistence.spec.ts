@@ -5,29 +5,47 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, test } from './helpers'
+import { expect, sessionFor, test } from './helpers'
 
 const PORT = 8201
 const BASE = `http://127.0.0.1:${PORT}`
 const DB = join(mkdtempSync(join(tmpdir(), 'accountable-persist-')), 'persist.db')
-const env = { ...process.env, ACCOUNTABLE_DB: DB }
+// Test mode for the stand-in sign-in; never Supabase's database.
+const env = { ...process.env, ACCOUNTABLE_DB: DB, ACCOUNTABLE_TEST: '1', DATABASE_URL: '' }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
-async function start(): Promise<{ server: ChildProcess; api: APIRequestContext }> {
+type App = { server: ChildProcess; api: APIRequestContext }
+let running: App | null = null
+
+// A failed check mustn't leave a server holding the port for the next run.
+test.afterEach(async () => {
+  if (running) await stop(running)
+})
+
+async function start(): Promise<App> {
   const server = spawn('uv', ['run', 'uvicorn', 'accountable.main:app', '--port', String(PORT)], {
     env,
     stdio: 'ignore',
   })
-  const api = await http.newContext({ baseURL: BASE })
+  const anonymous = await http.newContext({ baseURL: BASE })
   await expect
-    .poll(async () => (await api.get('/api/health').catch(() => null))?.status(), {
+    .poll(async () => (await anonymous.get('/api/health').catch(() => null))?.status(), {
       timeout: 30_000,
     })
     .toBe(200)
-  return { server, api }
+  // Each start makes a new signing key, so sign in again.
+  const { access_token } = await sessionFor(anonymous, 'sam')
+  await anonymous.dispose()
+  const api = await http.newContext({
+    baseURL: BASE,
+    extraHTTPHeaders: { Authorization: `Bearer ${access_token}` },
+  })
+  running = { server, api }
+  return running
 }
 
-async function stop({ server, api }: { server: ChildProcess; api: APIRequestContext }) {
+async function stop({ server, api }: App) {
+  running = null
   await api.dispose()
   const exited = new Promise((r) => server.once('exit', r))
   server.kill()

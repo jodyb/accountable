@@ -1,4 +1,4 @@
-// R5, R6, D6: fits 1280px, money in JetBrains Mono with USD, sidebar marks the current section.
+// R5, R6, D6: the top bar on every page, fits 1280px, money in JetBrains Mono with USD, sidebar marks the current section.
 import { expect, rows, test } from './helpers'
 
 const PAGES = [
@@ -12,11 +12,12 @@ const PAGES = [
   '/deals/18',
 ]
 
-test('no page scrolls sideways at 1280px wide', async ({ page }) => {
+test('every page has the top bar and none scrolls sideways at 1280px wide', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   for (const path of PAGES) {
     await page.goto(path)
     await expect(page.locator('h1')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Search' }), `${path} top bar`).toBeVisible()
     await page.waitForLoadState('networkidle')
     const { scroll, client } = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,

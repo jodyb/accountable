@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
 import { Sidebar } from './Sidebar'
+import { TopBar } from './TopBar'
 
 export function Layout() {
   return (
     <div className="app">
       <Sidebar />
+      <TopBar />
       <main className="main">
         <Outlet />
       </main>

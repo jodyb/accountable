@@ -1,4 +1,4 @@
-// R37: light mode looks exactly as it did before dark mode was added, apart from the switch.
+// R37: light mode looks exactly as it did before dark mode was added, apart from the top bar.
 // Compares the computed colors of every visible element with light-baseline.json.
 // Computed colors, not screenshots, because fonts render differently on macOS and in CI.
 // To re-record (only when a light color is meant to change): RECORD_LIGHT=1 npx playwright test light-unchanged
@@ -57,7 +57,7 @@ function snapshot(page: Page): Promise<Colors> {
     }
     const out: Record<string, string> = {}
     for (const el of document.body.querySelectorAll('*')) {
-      if (el.closest('[data-mode-switch]') || !el.checkVisibility()) continue
+      if (!el.checkVisibility()) continue
       const cs = getComputedStyle(el)
       out[pathOf(el)] = props.map((p) => cs.getPropertyValue(p)).join(' | ')
     }
@@ -128,4 +128,27 @@ test('light colors are unchanged: side panel, dialog and toast', async ({ page }
   await page.getByRole('list', { name: 'Follow-ups' }).getByRole('checkbox').first().check()
   await expect(toast(page, 'Follow-up marked done.')).toBeVisible()
   await check(page, 'toast')
+})
+
+test.describe('signed out', () => {
+  test.use({ signedOut: true })
+  test('light colors are unchanged: sign-in screen', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+    await check(page, 'sign-in')
+  })
+})
+
+test('light colors are unchanged: search results and user menu', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('kpi').first()).toBeVisible()
+  await page.getByRole('combobox', { name: 'Search' }).fill('arc')
+  await expect(page.getByRole('listbox', { name: 'Search results' })).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await check(page, 'search results')
+
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Sam Rivera' }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await check(page, 'user menu')
 })

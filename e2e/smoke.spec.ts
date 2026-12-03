@@ -9,6 +9,7 @@ test('opens on the Dashboard with sample data', async ({ page }) => {
     'page',
   )
   await expect(page.getByTestId('kpi')).toHaveCount(4)
+  await expect(page.getByRole('combobox', { name: 'Search' })).toBeVisible()
   await expect(
     page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem'),
   ).toHaveCount(10)

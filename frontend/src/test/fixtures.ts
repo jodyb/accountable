@@ -5,18 +5,45 @@ import type {
   Contact,
   ContactDetail,
   Dashboard,
+  Me,
   Deal,
   DealDetail,
   Organization,
   OrganizationDetail,
   OrganizationRow,
+  Person,
+  SearchResults,
   Stage,
 } from '../lib/api'
 import { addDaysISO, today } from '../lib/dates'
 import { STAGES } from '../features/deals/stages'
 
 const day = today()
-const stamp = `${addDaysISO(day, -30)}T09:00:00`
+export const stamp = `${addDaysISO(day, -30)}T09:00:00Z`
+export const later = `${addDaysISO(day, -1)}T15:30:00Z`
+
+export const SAMPLE_DATA: Person = {
+  id: '00000000-0000-0000-0000-000000000000',
+  name: 'Sample data',
+}
+export const SAM: Person = { id: '5a3e0000-0000-4000-8000-000000000001', name: 'Sam Rivera' }
+export const ALEX: Person = { id: 'a1e40000-0000-4000-8000-000000000002', name: 'alex' }
+
+/** The signed-in test user, as /me and the sign-in service describe them. */
+export const ME: Me = { id: SAM.id, email: 'sam@example.com', name: 'Sam Rivera' }
+export const SAM_USER = {
+  id: SAM.id,
+  email: 'sam@example.com',
+  user_metadata: { display_name: 'Sam Rivera' },
+}
+
+/** Added by Sample data and not changed since. */
+const sample = {
+  created_at: stamp,
+  created_by: SAMPLE_DATA,
+  updated_at: stamp,
+  updated_by: SAMPLE_DATA,
+}
 
 export const ATLAS: Organization = {
   id: 1,
@@ -25,7 +52,9 @@ export const ATLAS: Organization = {
   website: 'atlas-eng.com',
   notes: 'Prefers calls in the morning.',
   created_at: stamp,
-  updated_at: stamp,
+  created_by: SAM,
+  updated_at: later,
+  updated_by: ALEX,
 }
 
 export const BRIGHTLINE: Organization = {
@@ -34,8 +63,7 @@ export const BRIGHTLINE: Organization = {
   industry: null,
   website: null,
   notes: null,
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
 }
 
 export const MAYA: Contact = {
@@ -47,8 +75,9 @@ export const MAYA: Contact = {
   organization_id: 1,
   organization_name: 'Atlas Engineering',
   status: 'customer',
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
+  updated_at: later,
+  updated_by: SAM,
 }
 
 export const SOFIA: Contact = {
@@ -60,8 +89,7 @@ export const SOFIA: Contact = {
   organization_id: null,
   organization_name: null,
   status: 'lead',
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
 }
 
 export const ROUTE_DEAL: Deal = {
@@ -77,8 +105,7 @@ export const ROUTE_DEAL: Deal = {
   // Past due and still open, so it shows as late.
   close_date: addDaysISO(day, -3),
   position: 0,
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
 }
 
 export const LICENCE_DEAL: Deal = {
@@ -93,8 +120,7 @@ export const LICENCE_DEAL: Deal = {
   probability: 100,
   close_date: addDaysISO(day, -10),
   position: 0,
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
 }
 
 export const PILOT_DEAL: Deal = {
@@ -109,8 +135,7 @@ export const PILOT_DEAL: Deal = {
   probability: 10,
   close_date: null,
   position: 0,
-  created_at: stamp,
-  updated_at: stamp,
+  ...sample,
 }
 
 export const DEALS = [ROUTE_DEAL, LICENCE_DEAL, PILOT_DEAL]
@@ -126,7 +151,7 @@ export const NOTE: Activity = {
   occurred_on: addDaysISO(day, -2),
   follow_up_on: addDaysISO(day, 5),
   done: false,
-  created_at: stamp,
+  ...sample,
 }
 
 export const CALL: Activity = {
@@ -140,7 +165,7 @@ export const CALL: Activity = {
   occurred_on: addDaysISO(day, -8),
   follow_up_on: addDaysISO(day, -1),
   done: false,
-  created_at: stamp,
+  ...sample,
 }
 
 export const EMAILED: Activity = {
@@ -154,7 +179,7 @@ export const EMAILED: Activity = {
   occurred_on: addDaysISO(day, -12),
   follow_up_on: addDaysISO(day, -11),
   done: true,
-  created_at: stamp,
+  ...sample,
 }
 
 export const STAGE_CHANGE: Activity = {
@@ -168,7 +193,7 @@ export const STAGE_CHANGE: Activity = {
   occurred_on: addDaysISO(day, -4),
   follow_up_on: null,
   done: false,
-  created_at: stamp,
+  ...sample,
 }
 
 export const ORGANIZATION_ROWS: OrganizationRow[] = [
@@ -252,5 +277,27 @@ export const DASHBOARD: Dashboard = {
   follow_ups: [
     { ...CALL, overdue: true },
     { ...NOTE, follow_up_on: day, overdue: false },
+  ],
+}
+
+/** What the server finds for "at": one of each kind. */
+export const SEARCH_RESULTS: SearchResults = {
+  organizations: [{ id: 1, name: 'Atlas Engineering', industry: 'Engineering' }],
+  contacts: [
+    {
+      id: 1,
+      name: 'Maya Okafor',
+      job_title: 'Operations Director',
+      organization_name: 'Atlas Engineering',
+    },
+  ],
+  deals: [
+    {
+      id: 10,
+      name: 'Route optimisation',
+      stage: 'Proposal',
+      value_cents: 4_850_000,
+      organization_name: 'Atlas Engineering',
+    },
   ],
 }

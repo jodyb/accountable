@@ -27,6 +27,7 @@ describe('Dashboard', () => {
     const recent = screen.getByRole('list', { name: 'Recent activity' })
     expect(within(recent).getByRole('link', { name: 'Route optimisation' })).toBeInTheDocument()
     expect(within(recent).getByRole('link', { name: 'Maya Okafor' })).toBeInTheDocument()
+    expect(within(recent).getAllByText(/· Sample data$/)).toHaveLength(3)
     const followUps = screen.getByRole('list', { name: 'Follow-ups' })
     expect(within(followUps).getByText('Today')).toBeInTheDocument()
     expect(within(followUps).getByText(/^Overdue,/)).toBeInTheDocument()

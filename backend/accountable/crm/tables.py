@@ -1,7 +1,5 @@
 """The four CRM tables. Every change here needs a new Alembic migration."""
 
-from datetime import UTC, datetime
-
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -18,24 +16,28 @@ from sqlalchemy import (
 )
 
 from accountable.db import metadata
+from accountable.users import users, utcnow
 
 STATUSES = ("lead", "qualified", "customer")
 STAGES = ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost")
 ACTIVITY_TYPES = ("note", "call", "email", "stage_change")
 
 
-def utcnow() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
-
-
 def _in(column: str, values: tuple[str, ...]) -> str:
     return f"{column} IN ({', '.join(repr(v) for v in values)})"
 
 
-def _timestamps() -> list[Column]:
+def _authorship() -> list[Column]:
+    """Who added and last changed a record, and when. Routes set them (C17), so no onupdate."""
     return [
         Column("created_at", DateTime, nullable=False, default=utcnow),
-        Column("updated_at", DateTime, nullable=False, default=utcnow, onupdate=utcnow),
+        Column(
+            "created_by", String(64), ForeignKey(users.c.id, ondelete="RESTRICT"), nullable=False
+        ),
+        Column("updated_at", DateTime, nullable=False, default=utcnow),
+        Column(
+            "updated_by", String(64), ForeignKey(users.c.id, ondelete="RESTRICT"), nullable=False
+        ),
     ]
 
 
@@ -47,7 +49,7 @@ organizations = Table(
     Column("website", String(300)),
     Column("industry", String(100)),
     Column("notes", Text),
-    *_timestamps(),
+    *_authorship(),
 )
 
 contacts = Table(
@@ -62,7 +64,7 @@ contacts = Table(
         "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
     ),
     Column("status", String(20), nullable=False, default="lead", server_default="lead"),
-    *_timestamps(),
+    *_authorship(),
     CheckConstraint(_in("status", STATUSES), name="status"),
 )
 
@@ -80,7 +82,7 @@ deals = Table(
     Column("probability", Integer, nullable=False),
     Column("close_date", Date),
     Column("position", Integer, nullable=False, default=0, server_default="0"),
-    *_timestamps(),
+    *_authorship(),
     CheckConstraint(_in("stage", STAGES), name="stage"),
     CheckConstraint("value_cents >= 0", name="value_cents"),
     CheckConstraint("probability >= 0 AND probability <= 100", name="probability"),
@@ -98,7 +100,7 @@ activities = Table(
     Column("occurred_on", Date, nullable=False, index=True),
     Column("follow_up_on", Date),
     Column("done", Boolean, nullable=False, default=False, server_default=false()),
-    Column("created_at", DateTime, nullable=False, default=utcnow),
+    *_authorship(),
     CheckConstraint(_in("type", ACTIVITY_TYPES), name="type"),
     CheckConstraint("contact_id IS NOT NULL OR deal_id IS NOT NULL", name="contact_or_deal"),
 )

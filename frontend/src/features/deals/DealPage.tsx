@@ -13,6 +13,7 @@ import { useDeal, useDealTimeline, useDeleteDeal } from './queries'
 import { CloseDate, StageBadge } from './StageBadge'
 import { StageTrack } from './StageTrack'
 import { expectedCents } from './stages'
+import { AddedBy } from '../../ui/AddedBy'
 
 export function DealPage() {
   const id = Number(useParams().id)
@@ -118,8 +119,6 @@ export function DealPage() {
             <dd>
               <StageBadge stage={d.stage} />
             </dd>
-            <dt>Created</dt>
-            <dd className="num">{displayDate(d.created_at)}</dd>
             <dt>Last activity</dt>
             <dd className="num">
               {d.last_activity_on ? (
@@ -129,6 +128,7 @@ export function DealPage() {
               )}
             </dd>
           </dl>
+          <AddedBy record={d} />
         </div>
       </div>
       <DealForm open={editing} deal={d} onClose={() => setEditing(false)} />

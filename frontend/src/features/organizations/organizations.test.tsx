@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, invalid, serverError } from '../../test/fakeApi'
 import { pageTitle, renderApp } from '../../test/renderApp'
+import { later, stamp } from '../../test/fixtures'
+import { stampDate } from '../../lib/format'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -128,6 +130,14 @@ describe('Organization page', () => {
     )
   })
 
+  it('says who added the organization and who last changed it', async () => {
+    fakeApi()
+    renderApp('/organizations/1')
+    await pageTitle('Atlas Engineering')
+    expect(screen.getByText(`Added by Sam Rivera on ${stampDate(stamp)}`)).toBeInTheDocument()
+    expect(screen.getByText(`Last changed by alex on ${stampDate(later)}`)).toBeInTheDocument()
+  })
+
   it('shows empty states for a bare organization', async () => {
     fakeApi()
     renderApp('/organizations/2')
@@ -135,6 +145,8 @@ describe('Organization page', () => {
     expect(screen.getByText('No contacts yet. Add one with Add contact.')).toBeInTheDocument()
     expect(screen.getByText('No deals yet. Add one with New deal.')).toBeInTheDocument()
     expect(screen.getAllByText('None')).toHaveLength(3)
+    expect(screen.getByText(`Added by Sample data on ${stampDate(stamp)}`)).toBeInTheDocument()
+    expect(screen.queryByText(/Last changed by/)).not.toBeInTheDocument()
   })
 
   it('adds a contact and a deal pre-linked to the organization', async () => {

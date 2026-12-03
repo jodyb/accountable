@@ -96,7 +96,8 @@ export function Timeline({ activities, show, onEdit }: Props) {
                 )}
               </div>
               <div className="tm">
-                {TYPE_LABEL[a.type]} · <span className="num">{displayDate(a.occurred_on)}</span>
+                {TYPE_LABEL[a.type]} · <span className="num">{displayDate(a.occurred_on)}</span> ·{' '}
+                {a.created_by.name}
                 {link && <> · {link}</>}
               </div>
               <FollowUpChip activity={a} />

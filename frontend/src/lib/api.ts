@@ -1,4 +1,6 @@
-// Typed fetch client on the generated API types. Every change goes straight to the backend.
+// Typed fetch client on the generated API types. Every change goes straight to the backend,
+// with the signed-in person's access token (R39).
+import { accessToken, endSession, getAuthState, refresh } from '../auth/session'
 import type { components } from './api-types'
 
 type Schemas = components['schemas']
@@ -28,6 +30,13 @@ export type Column = Schemas['Column']
 export type MoveIn = Schemas['MoveIn']
 export type Dashboard = Schemas['Dashboard']
 export type FollowUp = Schemas['FollowUp']
+export type Person = Schemas['Person']
+export type Me = Schemas['Me']
+export type AuthConfig = Schemas['AuthConfig']
+export type SearchResults = Schemas['SearchResults']
+export type SearchOrganization = Schemas['SearchOrganization']
+export type SearchContact = Schemas['SearchContact']
+export type SearchDeal = Schemas['SearchDeal']
 
 /** A failed request. `errors` holds one message per field for a 422. */
 export class ApiError extends Error {
@@ -41,12 +50,30 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+function send(method: string, path: string, body: unknown, token: string | null) {
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+  return fetch(`/api${path}`, {
     method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+}
+
+/** Send, and on a 401 refresh the session once and try again; if that fails, end it. */
+async function sendSignedIn(method: string, path: string, body: unknown): Promise<Response> {
+  const response = await send(method, path, body, await accessToken())
+  if (response.status !== 401 || !getAuthState().session) return response
+  const renewed = await refresh()
+  if (!renewed) return response
+  const retried = await send(method, path, body, renewed.access_token)
+  if (retried.status === 401) endSession()
+  return retried
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await sendSignedIn(method, path, body)
   if (!response.ok) {
     let detail = `Request failed (${response.status})`
     let errors: Record<string, string> = {}

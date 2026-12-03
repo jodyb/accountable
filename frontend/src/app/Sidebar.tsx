@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router'
-import { ModeSwitch } from './ModeSwitch'
 import { NAV } from './nav'
 
 export function Sidebar() {
@@ -21,7 +20,6 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <ModeSwitch />
       <div className="side-foot">
         <div className="who">Y</div>
         <div>

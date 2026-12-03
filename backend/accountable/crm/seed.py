@@ -16,6 +16,9 @@ from sqlalchemy import Connection, delete, insert
 from accountable import config, db, migrate
 from accountable.crm import stages
 from accountable.crm.tables import activities, contacts, deals, organizations
+from accountable.users import SAMPLE_USER_ID
+
+REFUSE_POSTGRES = "npm run seed only resets the local SQLite file. Unset DATABASE_URL to use it."
 
 RANDOM_SEED = 20261124
 
@@ -265,6 +268,17 @@ def stamp(d: date) -> datetime:
     return datetime.combine(d, time(9, 0))
 
 
+def by_sample_data(d: date) -> dict:
+    """Added by the Sample data user (C16) on that day, and not changed since."""
+    at = stamp(d)
+    return {
+        "created_at": at,
+        "created_by": SAMPLE_USER_ID,
+        "updated_at": at,
+        "updated_by": SAMPLE_USER_ID,
+    }
+
+
 def email_for(name: str, website: str | None) -> str:
     first, *rest = name.lower().replace("'", "").split()
     return f"{first}.{''.join(rest)}@{website or 'fastmail.com'}"
@@ -290,8 +304,7 @@ def load(conn: Connection, today: date) -> None:
                 industry=industry,
                 website=website,
                 notes=notes,
-                created_at=stamp(created),
-                updated_at=stamp(created),
+                **by_sample_data(created),
             ),
         )
         websites[name], industries[name] = website, industry
@@ -308,8 +321,7 @@ def load(conn: Connection, today: date) -> None:
                 status=status,
                 email=email_for(name, websites.get(org) if org else None),
                 phone=f"({area}) 555-{100 + i * 7:04d}",
-                created_at=stamp(created),
-                updated_at=stamp(created),
+                **by_sample_data(created),
             ),
         )
 
@@ -339,8 +351,7 @@ def load(conn: Connection, today: date) -> None:
                 probability=probability,
                 close_date=close,
                 position=positions[stage],
-                created_at=stamp(created),
-                updated_at=stamp(created),
+                **by_sample_data(created),
             ),
         )
         positions[stage] += 1
@@ -452,7 +463,7 @@ def _load_activities(conn, rng, today, deal_rows, contact_ids, industries) -> No
     rows.sort(key=lambda r: r["occurred_on"])
     for r in rows:
         r.pop("_open")
-        conn.execute(insert(activities).values(**r, created_at=stamp(r["occurred_on"])))
+        conn.execute(insert(activities).values(**r, **by_sample_data(r["occurred_on"])))
 
 
 def reset_database(path: Path, today: date) -> None:
@@ -477,6 +488,8 @@ def main() -> None:
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(), help="YYYY-MM-DD")
     args = parser.parse_args()
 
+    if config.database_url():
+        raise SystemExit(REFUSE_POSTGRES)
     path = config.db_path()
     if path.exists() and not args.reset:
         raise SystemExit(f"{path} already exists. Use --reset to replace its data.")

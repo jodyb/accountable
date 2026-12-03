@@ -149,7 +149,7 @@ export function DashboardPage() {
                   <div>
                     <div>{a.description}</div>
                     <div className="meta">
-                      <RecordLink a={a} />
+                      <RecordLink a={a} /> · {a.created_by.name}
                     </div>
                   </div>
                   <span className="when num">{shortDate(a.occurred_on)}</span>

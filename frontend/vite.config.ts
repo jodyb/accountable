@@ -18,6 +18,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Every unit test runs in under a second on this computer; CI's machine is slower.
+    testTimeout: process.env.CI ? 10_000 : 1_000,
+    // The app never reads these, and a filled-in shell must not change that in tests.
+    env: { SUPABASE_URL: '', SUPABASE_PUBLISHABLE_KEY: '', DATABASE_URL: '' },
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,

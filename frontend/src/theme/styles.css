@@ -64,9 +64,11 @@ svg {
 .app {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
 }
 .side {
+  grid-row: 1 / span 2;
   background: var(--sidebar);
   color: var(--sidebar-ink);
   padding: 22px 16px;
@@ -117,58 +119,6 @@ svg {
   color: var(--on-bright);
   font-weight: 600;
 }
-.mode-switch {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--sidebar-ink);
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-}
-.mode-switch:hover {
-  background: var(--sidebar-hover);
-}
-.mode-switch:focus-visible {
-  outline: 2px solid var(--sidebar-ink);
-  outline-offset: 2px;
-}
-.ms-track {
-  margin-left: auto;
-  width: 32px;
-  height: 18px;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1.5px var(--sidebar-ink);
-  position: relative;
-}
-.ms-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--sidebar-ink);
-  transition: transform 0.15s;
-}
-.mode-switch[aria-checked='true'] .ms-track {
-  background: var(--seagreen);
-  box-shadow: none;
-}
-.mode-switch[aria-checked='true'] .ms-knob {
-  background: var(--on-bright);
-  transform: translateX(14px);
-}
-/* The switch takes the free space above it, so the footer sits right under it. */
-.mode-switch + .side-foot {
-  margin-top: 0;
-}
 .side-foot {
   margin-top: auto;
   display: flex;
@@ -192,8 +142,20 @@ svg {
   font-size: 12px;
 }
 
+/* The top bar (R44, D11): on the page background, with no line under it. */
+.topbar {
+  grid-column: 2;
+  height: 64px;
+  padding: 0 36px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
 .main {
-  padding: 28px 36px 48px;
+  grid-column: 2;
+  padding: 12px 36px 48px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1259,4 +1221,13 @@ select.in {
 .add:hover {
   background: var(--sidebar-hover);
   color: var(--ink);
+}
+
+/* Who added and last changed a record, at the end of its About panel (D10). */
+.added-by {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  display: grid;
+  gap: 2px;
 }

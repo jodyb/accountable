@@ -1,6 +1,6 @@
-"""Error responses: 422 with one message per field, 404 for missing records."""
+"""Error responses: 422 with one message per field, 401 without sign-in, 404 for missing records."""
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -16,6 +16,13 @@ MESSAGES = {
     "less_than_equal": "Too large.",
     "extra_forbidden": "Not a field of this record.",
 }
+
+
+def not_signed_in() -> HTTPException:
+    """A missing, malformed, expired or wrongly signed token (R41)."""
+    return HTTPException(
+        status_code=401, detail="Sign in to continue.", headers={"WWW-Authenticate": "Bearer"}
+    )
 
 
 class FieldError(Exception):

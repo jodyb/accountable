@@ -7,12 +7,14 @@ be created, edited or deleted here, and they go when their deal is deleted.
 from fastapi import APIRouter, Response
 from sqlalchemy import Connection, delete, insert, update
 
+from accountable.auth import CurrentUser
 from accountable.crm import schemas
 from accountable.crm.deals import check_contact, check_deal
 from accountable.crm.queries import activity_query
 from accountable.crm.tables import activities
 from accountable.db import Conn, insert_id, one_or_404
 from accountable.errors import FieldError
+from accountable.users import added, changed
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -39,14 +41,14 @@ def read_activity(activity_id: int, conn: Conn):
 
 
 @router.post("", response_model=schemas.Activity, status_code=201)
-def create_activity(body: schemas.ActivityIn, conn: Conn):
+def create_activity(body: schemas.ActivityIn, conn: Conn, user: CurrentUser):
     check_links(conn, body.contact_id, body.deal_id)
-    activity_id = insert_id(conn, insert(activities).values(**body.model_dump()))
+    activity_id = insert_id(conn, insert(activities).values(**body.model_dump(), **added(user)))
     return get_activity(conn, activity_id)
 
 
 @router.patch("/{activity_id}", response_model=schemas.Activity)
-def update_activity(activity_id: int, body: schemas.ActivityPatch, conn: Conn):
+def update_activity(activity_id: int, body: schemas.ActivityPatch, conn: Conn, user: CurrentUser):
     activity = get_activity(conn, activity_id)
     refuse_stage_change(activity)
     changes = body.changes()
@@ -57,7 +59,11 @@ def update_activity(activity_id: int, body: schemas.ActivityPatch, conn: Conn):
             changes.get("deal_id", activity["deal_id"]),
         )
     if changes:
-        conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes))
+        conn.execute(
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changes, **changed(user))
+        )
     return get_activity(conn, activity_id)
 
 

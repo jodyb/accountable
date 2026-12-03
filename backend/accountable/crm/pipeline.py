@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from fastapi import APIRouter
 from sqlalchemy import Connection, RowMapping
 
+from accountable.auth import CurrentUser
 from accountable.crm import schemas, stages
 from accountable.crm.deals import move_deal
 from accountable.crm.queries import deal_query
@@ -50,7 +51,7 @@ def read_pipeline(conn: Conn):
 
 
 @router.post("/deals/{deal_id}/move", response_model=schemas.Board, tags=["deals"])
-def move(deal_id: int, body: schemas.MoveIn, conn: Conn):
+def move(deal_id: int, body: schemas.MoveIn, conn: Conn, user: CurrentUser):
     """Change stage (if different) and place the card at index in that column."""
-    move_deal(conn, deal_id, body.stage, body.index, body.today)
+    move_deal(conn, deal_id, body.stage, body.index, body.today, user)
     return build_board(conn)

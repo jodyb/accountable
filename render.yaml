@@ -1,0 +1,17 @@
+# Accountable on Render's free plan: one web service for the built frontend and the API (R48).
+# The settings are entered in Render's dashboard; no value is written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci --ignore-scripts && npm run build -w frontend
+    startCommand: uv run --no-dev uvicorn accountable.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

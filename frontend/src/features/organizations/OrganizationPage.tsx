@@ -14,6 +14,7 @@ import { CloseDate, StageBadge } from '../deals/StageBadge'
 import { isOpen } from '../deals/stages'
 import { OrganizationForm } from './OrganizationForm'
 import { useDeleteOrganization, useOrganization } from './queries'
+import { AddedBy } from '../../ui/AddedBy'
 
 const contactCols: Col<Contact>[] = [
   {
@@ -121,6 +122,7 @@ export function OrganizationPage() {
               <dt>Notes</dt>
               <dd>{o.notes ?? <span className="none">None</span>}</dd>
             </dl>
+            <AddedBy record={o} />
           </div>
           <div className="stats">
             <div className="panel stat-t">

@@ -1,11 +1,20 @@
-"""Each test gets its own migrated temp database and a test client on it."""
+"""Each test gets its own migrated temp database and a signed-in test client on it."""
 
 import os
 import shutil
 import tempfile
 from pathlib import Path
 
-# Before anything imports the app: never let a test touch the real database.
+# Before anything imports the app: never touch the real database, Supabase or test mode,
+# whatever .env or the shell holds.
+for name in (
+    "DATABASE_URL",
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "ACCOUNTABLE_TEST",
+    "RENDER_EXTERNAL_HOSTNAME",
+):
+    os.environ.pop(name, None)
 os.environ["ACCOUNTABLE_DB"] = str(
     Path(tempfile.mkdtemp(prefix="accountable-tests-")) / "unused.db"
 )
@@ -13,9 +22,36 @@ os.environ["ACCOUNTABLE_DB"] = str(
 import pytest
 from fastapi.testclient import TestClient
 
-from accountable import db, migrate
+from accountable import auth, db, migrate
 from accountable.main import create_app
-from tests.factories import LOCAL
+from tests.factories import LOCAL, TEST_ISSUER, TEST_KEYS, signed_in
+
+# Unit tests run in under a second each on this computer; CI's machine is slower.
+TIME_LIMIT_SECONDS = 1.0
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if (
+        call.when == "call"
+        and report.passed
+        and call.duration >= TIME_LIMIT_SECONDS
+        and not os.environ.get("CI")
+    ):
+        report.outcome = "failed"
+        report.longrepr = (
+            f"Took {call.duration:.2f}s; unit tests must take under {TIME_LIMIT_SECONDS}s."
+        )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def test_keys():
+    """Tokens in tests are signed with a key of their own, never checked against Supabase."""
+    auth.set_key_source(TEST_KEYS, TEST_ISSUER)
+    yield
+    auth.set_key_source(None)
 
 
 @pytest.fixture(scope="session")
@@ -47,5 +83,11 @@ def engine(db_file):
 
 @pytest.fixture
 def client(engine) -> TestClient:
-    """No lifespan: the database is already migrated and empty."""
+    """Signed in as the test user. No lifespan: the database is already migrated and empty."""
+    return signed_in(create_app())
+
+
+@pytest.fixture
+def anon_client(engine) -> TestClient:
+    """Sends no token."""
     return TestClient(create_app(), base_url=LOCAL)

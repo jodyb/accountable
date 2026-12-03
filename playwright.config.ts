@@ -30,7 +30,14 @@ export default defineConfig({
     {
       command: `uv run uvicorn accountable.main:app --port ${API_PORT}`,
       url: `http://127.0.0.1:${API_PORT}/api/health`,
-      env: { ACCOUNTABLE_DB: process.env.ACCOUNTABLE_E2E_DB, ACCOUNTABLE_TEST: '1' },
+      // Test mode and its stand-in sign-in; no Supabase settings, whatever the shell holds.
+      env: {
+        ACCOUNTABLE_DB: process.env.ACCOUNTABLE_E2E_DB,
+        ACCOUNTABLE_TEST: '1',
+        DATABASE_URL: '',
+        SUPABASE_URL: '',
+        SUPABASE_PUBLISHABLE_KEY: '',
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

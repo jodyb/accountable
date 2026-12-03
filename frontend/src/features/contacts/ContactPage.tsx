@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { LoadError, Loading, PageHeader } from '../../app/Layout'
 import type { Activity } from '../../lib/api'
-import { displayDate, money } from '../../lib/format'
+import { money } from '../../lib/format'
 import { Avatar, StatusBadge } from '../../ui/Badge'
 import { DeleteDialog } from '../../ui/DeleteDialog'
 import { ActivityForm } from '../activities/ActivityForm'
@@ -11,6 +11,7 @@ import { Timeline } from '../activities/Timeline'
 import { StageBadge } from '../deals/StageBadge'
 import { ContactForm } from './ContactForm'
 import { useContact, useContactTimeline, useDeleteContact } from './queries'
+import { AddedBy } from '../../ui/AddedBy'
 
 export function ContactPage() {
   const id = Number(useParams().id)
@@ -88,9 +89,8 @@ export function ContactPage() {
               </dd>
               <dt>Phone</dt>
               <dd className="num">{c.phone ?? <span className="none">None</span>}</dd>
-              <dt>Added</dt>
-              <dd className="num">{displayDate(c.created_at)}</dd>
             </dl>
+            <AddedBy record={c} />
           </div>
           <div className="panel">
             <div className="ph">

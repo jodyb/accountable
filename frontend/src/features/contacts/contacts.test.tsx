@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, invalid, serverError } from '../../test/fakeApi'
 import { pageTitle, renderApp } from '../../test/renderApp'
+import { later, stamp } from '../../test/fixtures'
+import { stampDate } from '../../lib/format'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -119,6 +121,10 @@ describe('Contact page', () => {
     const deals = screen.getByRole('list', { name: 'Deals' })
     expect(within(deals).getByRole('link', { name: 'Route optimisation' })).toBeInTheDocument()
     expect(await screen.findAllByTestId('timeline-entry')).toHaveLength(3)
+    expect(screen.getByText(`Added by Sample data on ${stampDate(stamp)}`)).toBeInTheDocument()
+    expect(
+      screen.getByText(`Last changed by Sam Rivera on ${stampDate(later)}`),
+    ).toBeInTheDocument()
   })
 
   it('shows empty states for a contact with nothing linked', async () => {

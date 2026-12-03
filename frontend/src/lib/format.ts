@@ -56,6 +56,11 @@ export function messageDate(iso: string): string {
   return format(parseDate(iso), 'd MMM yyyy')
 }
 
+/** A UTC timestamp's local date: `3 Dec 2026`. */
+export function stampDate(timestamp: string): string {
+  return format(new Date(timestamp), 'd MMM yyyy')
+}
+
 /** `Tuesday, 24 November 2026` */
 export function longDate(iso: string): string {
   return format(parseDate(iso), 'EEEE, d MMMM yyyy')

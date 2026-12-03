@@ -3,10 +3,17 @@ import { vi } from 'vitest'
 import * as f from './fixtures'
 
 type Reply = unknown | Response
-type Route = Reply | ((body: unknown) => Reply)
+type Route = Reply | ((body: unknown, params: URLSearchParams) => Reply | Promise<Reply>)
 export type Routes = Record<string, Route>
 
-export type Call = { method: string; path: string; body: unknown }
+export type Call = {
+  method: string
+  path: string
+  body: unknown
+  /** The query string, without the ?. */
+  query: string
+  headers: Record<string, string>
+}
 
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -24,8 +31,28 @@ const merge = (record: object) => (body: unknown) => ({ ...record, ...(body as o
 
 const impact = { contacts: 1, deals: 1, activities: 2 }
 
+/** Where the fake sign-in service lives. Its paths carry no /api prefix. */
+export const AUTH_URL = 'https://auth.test'
+
+/** A session as Supabase Auth answers it. */
+export function tokenReply(name = 'fresh') {
+  return {
+    access_token: `${name}-access-token`,
+    refresh_token: `${name}-refresh-token`,
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: f.SAM_USER,
+  }
+}
+
 function defaultRoutes(): Routes {
   return {
+    'GET /auth-config': { supabase_url: AUTH_URL, publishable_key: 'test-publishable-key' },
+    'POST /auth/v1/token': tokenReply(),
+    'POST /auth/v1/logout': undefined,
+    'GET /me': f.ME,
+    'GET /search': f.SEARCH_RESULTS,
     'GET /organizations': f.ORGANIZATION_ROWS,
     'GET /organizations/1': f.ATLAS_DETAIL,
     'GET /organizations/2': f.BRIGHTLINE_DETAIL,
@@ -81,11 +108,14 @@ export function fakeApi(overrides: Routes = {}) {
     const method = init?.method ?? 'GET'
     const path = url.pathname.replace(/^\/api/, '')
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-    calls.push({ method, path, body })
+    const headers = (init?.headers ?? {}) as Record<string, string>
+    calls.push({ method, path, body, query: url.search.slice(1), headers })
     const key = `${method} ${path}`
     if (!(key in routes)) return json({ detail: `No fake for ${key}` }, 404)
     const route = routes[key]
-    const reply = typeof route === 'function' ? route(body) : route
+    const reply: unknown = await (typeof route === 'function'
+      ? route(body, url.searchParams)
+      : route)
     if (reply instanceof Response) return reply
     if (reply === undefined) return new Response(null, { status: 204 })
     return json(reply)

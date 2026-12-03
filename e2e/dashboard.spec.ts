@@ -8,6 +8,7 @@ type Dash = {
   funnel: { stage: string; count: number; value_cents: number }[]
   recent_activity: {
     description: string
+    created_by: { name: string }
     deal_id: number | null
     deal_name: string | null
     contact_name: string | null
@@ -78,8 +79,10 @@ test('recent activity lists the latest entries with links', async ({ page, reque
   await page.goto('/')
   const items = page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')
   await expect(items).toHaveCount(10)
-  for (const [i, a] of d.recent_activity.entries())
+  for (const [i, a] of d.recent_activity.entries()) {
     await expect(items.nth(i)).toContainText(a.description)
+    await expect(items.nth(i)).toContainText(a.created_by.name)
+  }
   const first = d.recent_activity[0]
   await items.first().getByRole('link').click()
   await expect(

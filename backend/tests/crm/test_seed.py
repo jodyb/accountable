@@ -5,14 +5,14 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from accountable import db
 from accountable.crm import seed
 from accountable.crm.tables import activities, contacts, deals, organizations
 from accountable.main import create_app
-from tests.factories import LOCAL
+from accountable.users import SAMPLE_USER_ID
+from tests.factories import authored, signed_in
 
 TODAY = date(2026, 11, 24)
 
@@ -139,7 +139,7 @@ def test_same_output_twice_for_the_same_today(engine):
 def test_reset_replaces_existing_data(engine):
     with engine.begin() as conn:
         seed.load(conn, TODAY)
-        conn.execute(organizations.insert().values(name="Added by hand"))
+        conn.execute(organizations.insert().values(name="Added by hand", **authored()))
         seed.reset(conn)
         seed.load(conn, TODAY)
     with engine.connect() as conn:
@@ -148,7 +148,7 @@ def test_reset_replaces_existing_data(engine):
 
 
 def test_reset_while_the_server_runs_keeps_it_working(db_file):
-    with TestClient(create_app(), base_url=LOCAL) as client:
+    with signed_in(create_app()) as client:
         f_org = {"name": "Added before reset"}
         assert client.post("/api/organizations", json=f_org).status_code == 201
         seed.reset_database(db_file, TODAY)
@@ -175,7 +175,7 @@ def test_dashboard_has_figures_for_every_widget(engine, client):
 def test_missing_database_is_created_and_seeded_on_start(tmp_path, monkeypatch):
     path = tmp_path / "fresh" / "accountable.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", str(path))
-    with TestClient(create_app(), base_url=LOCAL) as client:
+    with signed_in(create_app()) as client:
         assert len(client.get("/api/organizations").json()) == len(seed.ORGANIZATIONS)
     assert path.exists()
 
@@ -183,7 +183,21 @@ def test_missing_database_is_created_and_seeded_on_start(tmp_path, monkeypatch):
 def test_existing_database_is_left_alone_on_start(db_file):
     engine = db.make_engine(db_file)
     with engine.begin() as conn:
-        conn.execute(organizations.insert().values(name="Only one"))
+        conn.execute(organizations.insert().values(name="Only one", **authored()))
     engine.dispose()
-    with TestClient(create_app(), base_url=LOCAL) as client:
+    with signed_in(create_app()) as client:
         assert [o["name"] for o in client.get("/api/organizations").json()] == ["Only one"]
+
+
+def test_every_sample_row_is_by_sample_data_and_unchanged(seeded):
+    for table in seeded.values():
+        for row in table:
+            assert row["created_by"] == row["updated_by"] == SAMPLE_USER_ID
+            assert row["updated_at"] == row["created_at"]
+
+
+def test_seed_refuses_to_run_against_postgres(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user@db.invalid:5432/d")
+    monkeypatch.setattr("sys.argv", ["seed", "--reset"])
+    with pytest.raises(SystemExit, match="Unset DATABASE_URL"):
+        seed.main()

@@ -2,6 +2,8 @@
 
 The MVP in `docs/changes/mvp/plan.md` is built, Phases 1 to 8. Every automated check in the plan's Proof section is in place and passing. The manual checks that need a person (below) are still to do.
 
+Sign-in, search and the user menu (`docs/changes/multi-user/plan.md`) are built on the `multi-user` branch, phases 1 to 3, and not yet committed. `npm run check` passes. The plan's by-hand steps, which need Supabase and Render, are still to do (see "Still to do").
+
 Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, and merged into `main`. `npm run check` passes. Phase 4's browser check covered all five sections and one organization, contact and deal page, each in both modes, plus a side panel and the delete dialog in dark mode; the console showed no errors. It was scripted Chrome screenshots, reviewed by Claude, not a person clicking through. CI leaves out the end-to-end tests, so the light baseline (`e2e/light-baseline.json`, recorded on macOS) is checked only on your computer, never on Linux.
 
 ## Prerequisites
@@ -15,23 +17,46 @@ Dark mode (`docs/changes/dark-mode/plan.md`) is built, Phases 0 to 4, and merged
 
 ```
 npm install      # once; also runs `uv sync` for the backend
+cp .env.example .env   # then fill in the three settings (see "Setting up Supabase")
 npm run dev      # backend on :8000, app on http://localhost:5173
 ```
 
-The first start creates `backend/data/accountable.db` and fills it with sample data. After that the app needs no internet connection.
+The first start creates `backend/data/accountable.db` and fills it with sample data. `npm run dev` always uses that local file, even when `.env` has `DATABASE_URL`. Signing in needs the internet (Supabase Auth); nothing else does. Without the Supabase settings, the sign-in screen says sign-in isn't set up.
+
+To try the app with no Supabase at all, `npm run dev:test` runs it in test mode on a temp database at http://localhost:5175, with the stand-in sign-in (C18). Sign in as `sam@example.com` with `sam-test-password`, or `alex@example.com` with `alex-test-password`.
 
 | Command | What it does |
 |---|---|
-| `npm run seed` | Replaces all data with the sample data (safe while `npm run dev` runs) |
+| `npm run seed` | Replaces all local data with the sample data (safe while `npm run dev` runs); refuses when `DATABASE_URL` is set |
+| `npm run dev:test` | Test mode on a temp database: backend on :8200, app on http://localhost:5175, the stand-in sign-in with the test users |
+| `npm run build` | Builds the frontend into `frontend/dist` |
+| `npm start` | Runs the built app the way Render does, at http://localhost:8000: one server for the pages and `/api`, on Supabase Postgres when `.env` has `DATABASE_URL` |
 | `npm run check` | gitleaks, Prettier, ruff format, ESLint, ruff check, ty, then everything in `npm test`; stops at the first failure and ends with a summary of each step and its time |
 | `npm run check:quick` | The same without the Playwright tests |
 | `npm run format` | Fixes formatting with Prettier and ruff format |
 | `npm test` | API type check, TypeScript checks, Vitest and pytest (80% coverage each), then Playwright; fails if any fail |
 | `npm run types` | Regenerates `frontend/src/lib/api-types.ts` after an API change |
-| `CAPTURE=1 npx playwright test capture` | Retakes the dashboard and pipeline screenshots in both modes into `docs/changes/dark-mode/` |
+| `CAPTURE=1 npx playwright test capture` | Retakes the sign-in, search results and user menu screenshots in both modes into `docs/changes/multi-user/` |
 | `RECORD_LIGHT=1 npx playwright test light-unchanged` | Re-records `e2e/light-baseline.json`; only when a light mode color is meant to change |
 
 `npm test` starts its own servers on ports 8100 and 5174 with a database in a temp folder, so it never touches your data and can run alongside `npm run dev`.
+
+## Setting up Supabase
+
+1. Create a project at supabase.com. Under JWT Keys, check it signs with asymmetric keys (new projects do); if it still uses the legacy shared secret, switch it.
+2. Authentication, Sign In / Providers: Email on; "Allow new users to sign up" off.
+3. Authentication, Users, Add user: an email and password, with "Auto confirm". To set the name shown in the app, set the user's metadata to `{"display_name": "Their Name"}`; without it the app uses the part of the email before the @.
+4. Copy the three settings into `.env` (`.env.example` says where each one is):
+   - `DATABASE_URL`: Connect, **Session pooler** string, with the database password filled in. Render can't reach the direct connection's IPv6 address.
+   - `SUPABASE_URL`: the project URL.
+   - `SUPABASE_PUBLISHABLE_KEY`: the publishable key (`sb_publishable_...`), never the secret key.
+5. `npm run build && npm start`, then sign in at http://localhost:8000. The first start creates the tables in Supabase, switches on row level security for each, and adds the sample data.
+
+## Deploying to Render
+
+1. In Render, New, Blueprint, and pick this repo. It reads `render.yaml`: one free web service.
+2. Enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` when asked. They're `sync: false`, so they live only in Render's dashboard.
+3. Deploy. The health check is `/api/health`. Then sign in at the service's onrender.com address. The free plan sleeps when idle, so the first request after a while is slow.
 
 ## Changing the database
 
@@ -66,6 +91,14 @@ Test counts: 166 pytest, 128 Vitest, 45 Playwright (before dark mode).
 
 Test counts after dark mode: 166 pytest, 204 Vitest, 58 Playwright (plus 4 capture tests, skipped unless `CAPTURE=1`).
 
+- **Sign-in, search and the user menu (`multi-user`):**
+  - **Phase 1, sign-in.** Supabase Auth through `fetch` (`frontend/src/auth/`). The session lives in `localStorage` and is refreshed 60 s before it expires, one refresh at a time, shared across tabs. Every `/api` route except health and auth-config needs a token, checked in `backend/accountable/auth.py` against Supabase's published keys with PyJWT. People are kept in a `users` table (`users.py`). Every record and activity carries `created_by` and `updated_by`; migration 0002 credits existing rows to the Sample data user. Record pages, timelines and recent activity show who added and changed each one. The data is in Postgres on Supabase when `DATABASE_URL` is set (psycopg, a pool of 3 plus 2), with row level security on every table. One server serves the built frontend and the API (`serve_frontend` in `main.py`); `render.yaml` describes the Render service. In test mode the backend stands in for Supabase Auth under `/api/test/auth` (`fake_auth.py`), so the tests never touch Supabase.
+  - **Phase 2, search.** `GET /api/search` (`crm/search.py`) finds up to 5 organizations, contacts and deals by part of a name, in any case, accented letters included (`unicode_lower` on SQLite, `lower` on Postgres). The top bar's search box (`app/search/`) is a hand-built ARIA combobox: a 200 ms pause, 2 characters minimum, the arrow keys, Enter, and `/` to focus.
+  - **Phase 3, user menu.** The theme is Light, Dark or System (the default), chosen in the user menu (`app/menu/UserMenu.tsx`, Radix Dropdown Menu), which also has Sign out. System follows the device as it changes. The sidebar's "Dark mode" switch is gone. The light baseline was recorded again: no existing light color changed. The new baseline adds the top bar, the who lines, and the sign-in screen, search results and menu states, and drops the old "Added" and "Created" rows.
+  - Proof: `test_auth.py` walks every route and expects 401 without a token; `e2e/sign-in.spec.ts`, `search.spec.ts` and `theme.spec.ts` cover the rest end to end. Every unit test runs in under 1 s on this computer (relaxed on CI).
+
+Test counts after sign-in, search and the user menu: 251 pytest, 271 Vitest, 75 Playwright (plus 6 capture tests, skipped unless `CAPTURE=1`).
+
 ## Review findings (`docs/review.md`, branch `mvp` against `main`)
 
 | # | Pass | Severity | Finding | State |
@@ -85,11 +118,23 @@ Test counts after dark mode: 166 pytest, 204 Vitest, 58 Playwright (plus 4 captu
 
 ## Still to do (manual checks)
 
+- **Multi-user, by hand** (needs Supabase and Render):
+  - Phase 1, step 8: with `.env` filled in, run `npm run build && npm start` against a fresh Supabase database. Check the migrations run on Postgres (risk 3), sign-in works, and records show who added them.
+  - Phase 2, step 6: on Supabase, search for a name with an accent and for part of a name in another case, and compare with the same search on SQLite (risk 5).
+  - Phase 3, step 5: deploy the Blueprint on Render. Check the deploy goes healthy (risk 1: the host check against Render's health check; risk 2: `npm` and `uv` on the Python runtime), sign in, and use the app as a second person in another browser.
+  - Then run ui-check on `npm run dev:test`, and have a person use it in Chrome with the console open.
+
 - **M1:** from a clean clone, `npm install` then `npm run dev`, then use the app with the network off.
 - **M2:** install and run on Node 24 (only Node 26 has been used so far).
 - **M8:** a person uses every section and action in Chrome with the console open, as a salesperson would.
 
 ## Decisions made while building
+
+- Sign-in: any failed refresh ends the session, a network failure included, and the app shows "Your session has ended. Sign in again."
+- Sign-in: when a Won deal turns its contact into a customer, the contact's `updated_by` and `updated_at` don't change. Only the record that was saved counts (C17).
+- Sign-in: `users.email` is unique. Someone removed from Supabase and added again with the same email gets a new id, and their first request would fail until the old row's email is cleared. Not handled, since people are added by hand.
+- Theme: the choice is one value for the whole page (`theme/mode.ts`), and `main.tsx` starts the device listener, so System follows the device on the sign-in screen too, not only while the menu is mounted.
+- The sidebar keeps its "Your workspace, Local" footer, which the plan left alone. With a user menu in the top bar it now says little, and on Render "Local" is wrong.
 
 - Dark mode: side panels, dialogs and chart tooltips use `--overlay`, a slightly lighter surface than the black panels. In the hand check, a black dialog over a black panel lost its edge.
 - Dark mode: this month's bar on the deals won chart takes its opacity from `--current-bar-opacity` (0.45 light, 0.7 dark). At 0.45 it fell below 3:1 on black.

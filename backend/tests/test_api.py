@@ -1,10 +1,11 @@
-"""Behaviour shared by every route: 404s, 422s, timestamps and date format."""
+"""Behaviour shared by every route: 404s, 422s, hosts, CORS, timestamps and date format."""
 
 import re
 import time
 
 import pytest
 
+from accountable.main import create_app
 from tests import factories as f
 
 MISSING = [
@@ -118,3 +119,30 @@ def test_dates_are_returned_as_yyyy_mm_dd(client):
 
 def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_render_host_name_is_answered_when_render_sets_it(engine, monkeypatch):
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "accountable.onrender.com")
+    client = f.signed_in(create_app())
+    headers = {"Host": "accountable.onrender.com"}
+    assert client.get("/api/health", headers=headers).status_code == 200
+    assert client.get("/api/health", headers={"Host": "other.onrender.com"}).status_code == 400
+
+
+def test_render_host_name_is_refused_off_render(client):
+    assert (
+        client.get("/api/health", headers={"Host": "accountable.onrender.com"}).status_code == 400
+    )
+
+
+def test_auth_config_gives_the_public_supabase_settings(anon_client, monkeypatch):
+    assert anon_client.get("/api/auth-config").json() == {
+        "supabase_url": None,
+        "publishable_key": None,
+    }
+    monkeypatch.setenv("SUPABASE_URL", "https://abc.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_abc")
+    assert anon_client.get("/api/auth-config").json() == {
+        "supabase_url": "https://abc.supabase.co",
+        "publishable_key": "sb_publishable_abc",
+    }

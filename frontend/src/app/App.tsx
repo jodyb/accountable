@@ -1,5 +1,7 @@
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { AuthProvider } from '../auth/AuthProvider'
+import { RequireSignIn } from '../auth/RequireSignIn'
 import { ContactPage } from '../features/contacts/ContactPage'
 import { ContactsPage } from '../features/contacts/ContactsPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
@@ -28,7 +30,7 @@ export function makeQueryClient(): QueryClient {
   return client
 }
 
-const queryClient = makeQueryClient()
+export const queryClient = makeQueryClient()
 
 function NotFound() {
   return (
@@ -68,11 +70,15 @@ export function AppRoutes() {
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </ToastProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <RequireSignIn>
+              <AppRoutes />
+            </RequireSignIn>
+          </BrowserRouter>
+        </ToastProvider>
+      </AuthProvider>
     </QueryClientProvider>
   )
 }

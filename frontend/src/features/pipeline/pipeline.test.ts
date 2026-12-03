@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Board, Deal, Stage } from '../../lib/api'
+import { SAMPLE_DATA } from '../../test/fixtures'
 import { STAGES } from '../deals/stages'
 import { addCardToTop, dropIndex, moveCard, withTotals } from './pipeline'
 
@@ -28,7 +29,9 @@ function deal(name: string, stage: Stage, value_cents: number, probability?: num
     contact_id: null,
     contact_name: null,
     created_at: '2026-11-01T09:00:00Z',
+    created_by: SAMPLE_DATA,
     updated_at: '2026-11-01T09:00:00Z',
+    updated_by: SAMPLE_DATA,
   }
 }
 

@@ -19,6 +19,11 @@ test('add, edit and delete an organization; changes survive reload', async ({ pa
   await page.reload()
   await expect(row(page, 'Zephyr Analytics')).toContainText('zephyr.io')
 
+  await row(page, 'Zephyr Analytics').locator('td').first().click()
+  await expect(page.getByText(/^Added by Sam Rivera on \d+ \w+ \d{4}$/)).toBeVisible()
+  await expect(page.getByText(/^Last changed by/)).toHaveCount(0)
+  await page.goBack()
+
   await page.getByRole('button', { name: 'Edit Zephyr Analytics' }).click()
   const edit = panel(page, 'Edit organization')
   await expect(edit.getByLabel('Name')).toHaveValue('Zephyr Analytics')

@@ -4,6 +4,8 @@ import { today } from '../../lib/dates'
 import { ROUTE_DEAL } from '../../test/fixtures'
 import { fakeApi, invalid, serverError } from '../../test/fakeApi'
 import { pageTitle, renderApp } from '../../test/renderApp'
+import { stamp } from '../../test/fixtures'
+import { stampDate } from '../../lib/format'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -121,6 +123,9 @@ describe('Deal page', () => {
     expect(screen.getByText('Expected close')).toBeInTheDocument()
     const entries = await screen.findAllByTestId('timeline-entry')
     expect(entries[1]).toHaveTextContent('Moved from Qualified to Proposal')
+    expect(entries[1]).toHaveTextContent('Sample data')
+    expect(screen.getByText(`Added by Sample data on ${stampDate(stamp)}`)).toBeInTheDocument()
+    expect(screen.queryByText(/Last changed by/)).not.toBeInTheDocument()
   })
 
   it('shows a deal with no links or activity', async () => {

@@ -126,7 +126,9 @@ test('changing stage in the edit form updates probability and adds a timeline en
   await expect(page.locator('.facts')).toContainText('75%')
   const first = page.getByTestId('timeline-entry').first()
   await expect(first).toContainText('Moved from Proposal to Negotiation')
-  await expect(first).toContainText('Nov 24, 2026')
+  await expect(first).toContainText('Nov 24, 2026 · Sam Rivera')
+  await expect(page.getByText(/^Added by Sample data on /)).toBeVisible()
+  await expect(page.getByText(/^Last changed by Sam Rivera on \d+ \w+ \d{4}$/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Deals', exact: true }).first().click()
   await expect(row(page, 'Patient portal')).toContainText('Negotiation')

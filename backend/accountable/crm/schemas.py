@@ -1,12 +1,14 @@
 """Pydantic models for CRM input and output, with the required-field rules."""
 
+from collections.abc import Mapping
 from datetime import UTC, date, datetime
-from typing import Annotated, ClassVar, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from accountable.crm.stages import Stage
 from accountable.errors import FieldError
+from accountable.users import Person
 
 Status = Literal["lead", "qualified", "customer"]
 UserActivityType = Literal["note", "call", "email"]
@@ -54,6 +56,26 @@ class Output(BaseModel):
         return v.replace(tzinfo=UTC) if v.tzinfo is None else v
 
 
+class Authored(Output):
+    """Who added the record and when, and who last changed it and when (C17)."""
+
+    created_at: datetime
+    created_by: Person
+    updated_at: datetime
+    updated_by: Person
+
+    @model_validator(mode="before")
+    @classmethod
+    def _people(cls, data: Any) -> Any:
+        """Rows from crm/queries.py carry each person's id and, beside it, their name."""
+        if not isinstance(data, Mapping) or "created_by_name" not in data:
+            return data
+        data = dict(data)
+        for who in ("created_by", "updated_by"):
+            data[who] = {"id": data[who], "name": data.pop(f"{who}_name")}
+        return data
+
+
 class Patch(Input):
     """PATCH bodies: only sent fields change. Required fields can't be cleared."""
 
@@ -86,14 +108,12 @@ class OrganizationPatch(Patch):
     notes: OptText = None
 
 
-class Organization(Output):
+class Organization(Authored):
     id: int
     name: str
     website: str | None
     industry: str | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime
 
 
 class OrganizationRow(Organization):
@@ -124,7 +144,7 @@ class ContactPatch(Patch):
     status: Status | None = None
 
 
-class Contact(Output):
+class Contact(Authored):
     id: int
     name: str
     email: str | None
@@ -133,8 +153,6 @@ class Contact(Output):
     organization_id: int | None
     organization_name: str | None
     status: Status
-    created_at: datetime
-    updated_at: datetime
 
 
 # ---- Deals ----
@@ -168,7 +186,7 @@ class DealPatch(Patch):
     )
 
 
-class Deal(Output):
+class Deal(Authored):
     id: int
     name: str
     organization_id: int | None
@@ -180,8 +198,6 @@ class Deal(Output):
     probability: int
     close_date: date | None
     position: int
-    created_at: datetime
-    updated_at: datetime
 
 
 class MoveIn(Input):
@@ -214,7 +230,7 @@ class ActivityPatch(Patch):
     done: bool | None = None
 
 
-class Activity(Output):
+class Activity(Authored):
     id: int
     type: ActivityType
     contact_id: int | None
@@ -225,7 +241,6 @@ class Activity(Output):
     occurred_on: date
     follow_up_on: date | None
     done: bool
-    created_at: datetime
 
 
 # ---- Record pages ----
@@ -310,6 +325,38 @@ class Dashboard(BaseModel):
     funnel: list[FunnelStage]
     recent_activity: list[Activity]
     follow_ups: list[FollowUp]
+
+
+# ---- Search ----
+
+
+class SearchOrganization(BaseModel):
+    id: int
+    name: str
+    industry: str | None
+
+
+class SearchContact(BaseModel):
+    id: int
+    name: str
+    job_title: str | None
+    organization_name: str | None
+
+
+class SearchDeal(BaseModel):
+    id: int
+    name: str
+    stage: Stage
+    value_cents: int
+    organization_name: str | None
+
+
+class SearchResults(BaseModel):
+    """Up to 5 matches of each kind, with what each result's line shows (R45)."""
+
+    organizations: list[SearchOrganization]
+    contacts: list[SearchContact]
+    deals: list[SearchDeal]
 
 
 class ReseedIn(Input):

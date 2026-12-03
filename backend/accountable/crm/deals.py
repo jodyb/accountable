@@ -9,12 +9,14 @@ from datetime import date
 from fastapi import APIRouter, Response
 from sqlalchemy import Connection, delete, func, insert, select, update
 
+from accountable.auth import CurrentUser
 from accountable.crm import schemas, stages
 from accountable.crm.contacts import check_organization, get_contact
-from accountable.crm.queries import activity_query, deal_query, newest_first
+from accountable.crm.queries import activity_query, deal_query, newest_first, organization_query
 from accountable.crm.tables import activities, contacts, deals, organizations
 from accountable.db import Conn, insert_id, one_or_404
 from accountable.errors import FieldError
+from accountable.users import User, added, changed
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -47,7 +49,7 @@ def column_ids(conn: Connection, stage: str, exclude: int | None = None) -> list
 
 
 def write_positions(conn: Connection, ids: list[int]) -> None:
-    """Number a column 0..n in the given order."""
+    """Number a column 0..n in the given order. Not a change to those deals (C17)."""
     for position, deal_id in enumerate(ids):
         conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
 
@@ -61,12 +63,16 @@ def place(conn: Connection, deal_id: int, stage: str, index: int) -> None:
 # ---- Stage changes ----
 
 
-def change_stage(conn: Connection, deal, new_stage: str, today: date) -> None:
+def stamp_changed(conn: Connection, deal_id: int, user: User) -> None:
+    conn.execute(update(deals).where(deals.c.id == deal_id).values(**changed(user)))
+
+
+def change_stage(conn: Connection, deal, new_stage: str, today: date, user: User) -> None:
     """Apply R21: probability, close date, timeline entry, and customer on Won."""
     conn.execute(
         update(deals)
         .where(deals.c.id == deal["id"])
-        .values(**stages.stage_change_updates(new_stage, today))
+        .values(**stages.stage_change_updates(new_stage, today), **changed(user))
     )
     conn.execute(
         insert(activities).values(
@@ -75,6 +81,7 @@ def change_stage(conn: Connection, deal, new_stage: str, today: date) -> None:
             contact_id=deal["contact_id"],
             description=stages.stage_change_message(deal["stage"], new_stage),
             occurred_on=today,
+            **added(user),
         )
     )
     if stages.makes_customer(new_stage) and deal["contact_id"] is not None:
@@ -83,11 +90,16 @@ def change_stage(conn: Connection, deal, new_stage: str, today: date) -> None:
         )
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, index: int, today: date) -> None:
+def move_deal(
+    conn: Connection, deal_id: int, stage: str, index: int, today: date, user: User
+) -> None:
+    """Dragging a card counts as changing that deal, even within its column."""
     deal = get_deal(conn, deal_id)
     old_stage = deal["stage"]
     if stage != old_stage:
-        change_stage(conn, deal, stage, today)
+        change_stage(conn, deal, stage, today, user)
+    else:
+        stamp_changed(conn, deal_id, user)
     place(conn, deal_id, stage, index)
     if stage != old_stage:
         write_positions(conn, column_ids(conn, old_stage))
@@ -102,7 +114,7 @@ def list_deals(conn: Conn):
 
 
 @router.post("", response_model=schemas.Deal, status_code=201)
-def create_deal(body: schemas.DealIn, conn: Conn):
+def create_deal(body: schemas.DealIn, conn: Conn, user: CurrentUser):
     """A new deal takes its stage's probability unless one is given, and goes to the top of its column.
 
     A deal created already Won or Lost is closed: it gets today's close date unless
@@ -116,7 +128,7 @@ def create_deal(body: schemas.DealIn, conn: Conn):
         values["probability"] = stages.DEFAULT_PROBABILITY[body.stage]
     if body.stage in ("Won", "Lost") and values["close_date"] is None:
         values["close_date"] = body.today or date.today()
-    deal_id = insert_id(conn, insert(deals).values(**values, position=0))
+    deal_id = insert_id(conn, insert(deals).values(**values, position=0, **added(user)))
     if stages.makes_customer(body.stage) and body.contact_id is not None:
         conn.execute(
             update(contacts).where(contacts.c.id == body.contact_id).values(status="customer")
@@ -131,7 +143,7 @@ def read_deal(deal_id: int, conn: Conn):
     org = None
     if deal["organization_id"] is not None:
         org = (
-            conn.execute(select(organizations).where(organizations.c.id == deal["organization_id"]))
+            conn.execute(organization_query().where(organizations.c.id == deal["organization_id"]))
             .mappings()
             .first()
         )
@@ -145,7 +157,7 @@ def read_deal(deal_id: int, conn: Conn):
 
 
 @router.patch("/{deal_id}", response_model=schemas.Deal)
-def update_deal(deal_id: int, body: schemas.DealPatch, conn: Conn):
+def update_deal(deal_id: int, body: schemas.DealPatch, conn: Conn, user: CurrentUser):
     """A stage change here follows the same rules as a move on the board.
 
     The deal goes to the top of its new column, and the probability becomes the
@@ -165,10 +177,11 @@ def update_deal(deal_id: int, body: schemas.DealPatch, conn: Conn):
         if "close_date" in changes and new_stage in ("Won", "Lost"):
             changes.pop("close_date")
     if changes:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes))
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes, **changed(user)))
     if stage_changed:
         # Re-read so the timeline entry and customer rule use the new main contact.
-        change_stage(conn, get_deal(conn, deal_id), new_stage, body.today or date.today())
+        today = body.today or date.today()
+        change_stage(conn, get_deal(conn, deal_id), new_stage, today, user)
         place(conn, deal_id, new_stage, 0)
         write_positions(conn, column_ids(conn, deal["stage"]))
     return get_deal(conn, deal_id)
